@@ -4,6 +4,7 @@ import plateSrc from '@assets/processed/me-away-plate.webp'
 import figureSrc from '@assets/processed/me-away-figure.webp'
 import { dwellTrigger, onSceneShown, SKIP_INTRO } from '@/lib/scene'
 import { reducedMotion } from '@/lib/scroll'
+import { goHome } from '@/lib/tour'
 
 /**
  * 13 - Exit. The sign-off. The photograph sits in a doorway that opens from a slit; inside it
@@ -147,6 +148,12 @@ export default function Exit() {
             00:00:00
           </span>
         </p>
+        <button className="exit__home caps exit__fade" type="button" onClick={goHome} data-cursor="Home">
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M12 19V5M6 11l6-6 6 6" />
+          </svg>
+          Back to home
+        </button>
       </div>
 
       <p className="scene-tag caps">N° 13 · Exit</p>

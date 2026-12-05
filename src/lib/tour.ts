@@ -136,3 +136,34 @@ export function startTour() {
   holdScroll(true)
   set('playing')
 }
+
+/**
+ * Back to the home page from anywhere (the outro's button): the page dissolves into the
+ * background, the top is restored out of sight, and the home page builds itself exactly as it
+ * does when the loader finishes on the first visit.
+ */
+export function goHome() {
+  if (state !== 'idle') return
+  set('ending')
+  holdScroll(true)
+  const done = () => {
+    holdScroll(false)
+    set('idle')
+  }
+  if (!veil) {
+    jumpTo(0)
+    window.dispatchEvent(new Event('hero:reset'))
+    window.dispatchEvent(new Event('hero:play'))
+    done()
+    return
+  }
+  const tl = gsap.timeline()
+  tl.to(veil, { autoAlpha: 1, duration: FADE, ease: 'power2.inOut' })
+    .add(() => {
+      jumpTo(0)
+      window.dispatchEvent(new Event('hero:reset'))
+    }, `+=${0.2}`)
+    .add(() => window.dispatchEvent(new Event('hero:play')), `+=${0.5}`)
+    .to(veil, { autoAlpha: 0, duration: FADE * 1.3, ease: 'power2.inOut' }, '<')
+    .add(done, `+=${0.6}`)
+}

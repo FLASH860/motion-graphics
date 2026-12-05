@@ -126,6 +126,30 @@
   font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
 }
+.exit__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--fg);
+  cursor: none;
+  opacity: 0.8;
+  transition: opacity 0.6s var(--ease-expo), color 0.6s var(--ease-expo);
+}
+.exit__home svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.exit__home:hover,
+.exit__home:focus-visible {
+  opacity: 1;
+  color: var(--accent);
+}
 .exit__legal {
   position: absolute;
   right: var(--pad);
