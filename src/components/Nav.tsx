@@ -34,7 +34,7 @@ export default function Nav({ play }: { play: boolean }) {
     <>
     <header className="nav nav--blend" ref={root} style={{ visibility: play ? 'visible' : 'hidden' }}>
       <a className="nav__mark" href="#top" data-cursor="Top" aria-label="Kanishq Surendran, back to top">
-        K<span>—</span>S
+        K<span>·</span>S
       </a>
 
       {/* where you are: the label rolls over as each scene takes the screen */}
@@ -50,7 +50,7 @@ export default function Nav({ play }: { play: boolean }) {
               transition={{ duration: 0.9, ease: EASE }}
             >
               {num}
-              <span className="nav__name"> — {scene.name}</span>
+              <span className="nav__name"> · {scene.name}</span>
             </motion.span>
           </AnimatePresence>
         </span>

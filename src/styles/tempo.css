@@ -35,26 +35,6 @@
   color: var(--accent);
 }
 
-/* ── 1 · WALL: five rows, edge to edge, top to bottom ── */
-.tempo__b1 {
-  display: grid;
-  grid-template-rows: repeat(5, 1fr);
-  align-items: center;
-  padding: 2svh 0;
-}
-.t1__row {
-  width: max-content;
-  font-size: min(19.5svh, 21vw);
-  line-height: 0.86;
-  white-space: nowrap;
-  will-change: transform, opacity;
-}
-/* alternate rows are drawn in outline only */
-.t1__row--line {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--fg);
-}
-
 /* ── 2 · CORNERS: one word in each corner, a cross of hairlines between them ── */
 .t2__w {
   position: absolute;
@@ -169,8 +149,9 @@
   right: var(--pad);
   bottom: clamp(60px, 12svh, 130px);
   display: flex;
-  justify-content: space-between;
-  font-size: min(27vw, 62svh);
+  justify-content: center;
+  gap: 0.07em;
+  font-size: min(25vw, 58svh);
   line-height: 0.8;
 }
 .t4__l {
@@ -308,9 +289,6 @@
 }
 
 @media (max-width: 760px) {
-  .t1__row {
-    font-size: 17svh;
-  }
   .t2__w {
     font-size: 26vw;
   }

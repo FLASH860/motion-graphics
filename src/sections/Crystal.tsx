@@ -4,7 +4,7 @@ import { onSceneShown } from '@/lib/scene'
 import { reducedMotion } from '@/lib/scroll'
 
 /**
- * 11 — Crystal. Another film, also on its own clock: fifteen seconds, looping, no scroll.
+ * 11 - Crystal. Another film, also on its own clock: fifteen seconds, looping, no scroll.
  * Slow pools of coloured light drift behind a slab of glass and three cut crystals. All the
  * interest comes from what the glass does to the light passing behind it.
  *
@@ -116,7 +116,7 @@ export default function Crystal() {
         <span className="cry__pool cry__pool--c" />
         <span className="cry__pool cry__pool--d" />
         <p className="cry__word">
-          <span>CLARITY — CLARITY — CLARITY — CLARITY — </span>
+          <span>CLARITY · CLARITY · CLARITY · CLARITY · </span>
         </p>
       </div>
 
@@ -132,7 +132,7 @@ export default function Crystal() {
         <div className="cry__float">
         <div className="cry__slab">
           <span className="cry__glint" aria-hidden />
-          <p className="caps cry__label">Glass — nothing but light and blur</p>
+          <p className="caps cry__label">Glass: nothing but light and blur</p>
           <div className="cry__lines serif">
             {LINES.map(([a, b], i) => (
               <p className="cry__line" key={i} aria-hidden={i > 0}>
@@ -186,7 +186,7 @@ export default function Crystal() {
         </span>
       </div>
 
-      <p className="scene-tag caps">N° 11 — Crystal</p>
+      <p className="scene-tag caps">N° 11 · Crystal</p>
     </section>
   )
 }

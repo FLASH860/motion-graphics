@@ -128,7 +128,6 @@ export default function Preloader({ onReveal, onDone }: Props) {
       <div className="pre__panel">
         <div className="pre__meta caps">
           <span>Kanishq Surendran</span>
-          <span>MMXXVI</span>
         </div>
 
         <div className="pre__dial" aria-hidden>

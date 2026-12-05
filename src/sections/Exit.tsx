@@ -6,7 +6,7 @@ import { dwellTrigger, onSceneShown, SKIP_INTRO } from '@/lib/scene'
 import { reducedMotion } from '@/lib/scroll'
 
 /**
- * 13 — Exit. The sign-off. The photograph sits in a doorway that opens from a slit; inside it
+ * 13 - Exit. The sign-off. The photograph sits in a doorway that opens from a slit; inside it
  * the set and the figure are separate layers (the figure is a local cutout of the same frame),
  * so he walks away from the background as you scroll and as the pointer moves.
  */
@@ -142,15 +142,15 @@ export default function Exit() {
           ))}
         </ul>
         <p className="exit__clock exit__fade">
-          <span className="caps">Local time — IST</span>
+          <span className="caps">Local time · IST</span>
           <span className="exit__time serif" ref={time} aria-live="off">
             00:00:00
           </span>
         </p>
       </div>
 
-      <p className="scene-tag caps">N° 13 — Exit</p>
-      <p className="exit__legal caps exit__fade">© MMXXVI — Made by hand</p>
+      <p className="scene-tag caps">N° 13 · Exit</p>
+      <p className="exit__legal caps exit__fade">Made by hand</p>
     </section>
   )
 }

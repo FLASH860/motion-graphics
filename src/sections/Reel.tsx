@@ -4,7 +4,7 @@ import { onSceneShown } from '@/lib/scene'
 import { reducedMotion } from '@/lib/scroll'
 
 /**
- * 07 — Reel. A fourteen-second motion-design film, built in code, that plays on a loop by
+ * 07 - Reel. A fourteen-second motion-design film, built in code, that plays on a loop by
  * itself. Scroll has no say in it: it starts when the scene arrives and keeps going.
  *
  * Five shots, cut together with hard wipes like a title sequence:
@@ -25,7 +25,7 @@ const Chars = ({ text, className }: { text: string; className: string }) => (
     ))}
   </>
 )
-const ROW = 'IN MOTION — IN MOTION — IN MOTION — IN MOTION — '
+const ROW = 'IN MOTION · IN MOTION · IN MOTION · IN MOTION · '
 
 export default function Reel() {
   const root = useRef<HTMLElement>(null)
@@ -139,7 +139,7 @@ export default function Reel() {
           <p className="reel__big s1__word">
             <Chars text="DESIGN" className="s1__char" />
           </p>
-          <p className="reel__tag s1__tag caps">01 — Form</p>
+          <p className="reel__tag s1__tag caps">01 · Form</p>
         </div>
 
         {/* 2 · MOTION */}
@@ -153,7 +153,7 @@ export default function Reel() {
             <p className="s2__row s2__row--c">{ROW}</p>
             <i className="s2__rule" />
           </div>
-          <p className="reel__tag s2__tag caps">02 — Motion</p>
+          <p className="reel__tag s2__tag caps">02 · Motion</p>
         </div>
 
         {/* 3 · TIMING */}
@@ -168,7 +168,7 @@ export default function Reel() {
           <p className="s3__word">
             <span>TIMING</span>
           </p>
-          <p className="reel__tag s3__tag caps">03 — Timing</p>
+          <p className="reel__tag s3__tag caps">03 · Timing</p>
         </div>
 
         {/* 4 · DEPTH */}
@@ -183,14 +183,14 @@ export default function Reel() {
               </p>
             </div>
           </div>
-          <p className="reel__tag s4__tag caps">04 — Depth</p>
+          <p className="reel__tag s4__tag caps">04 · Depth</p>
         </div>
 
         {/* 5 · END */}
         <div className="reel__shot reel__shot--5">
           <p className="s5__mark">
             <span>K</span>
-            <span className="s5__dash">—</span>
+            <span className="s5__dash">·</span>
             <span>S</span>
           </p>
           <i className="s5__rule" />
@@ -205,14 +205,14 @@ export default function Reel() {
 
       <div className="reel__hud caps" aria-hidden>
         <span className="reel__rec">
-          <i /> Film 02 — Reel
+          <i /> Film 02 · Reel
         </span>
         <span className="reel__progress">
           <span />
         </span>
         <span className="reel__code">00:00:00</span>
       </div>
-      <p className="scene-tag caps">N° 07 — Reel</p>
+      <p className="scene-tag caps">N° 07 · Reel</p>
     </section>
   )
 }

@@ -155,7 +155,7 @@ export default function Hero({ play }: { play: boolean }) {
 
       <div className="hero__meta hero__meta--left">
         <p className="hero__line">A study in motion</p>
-        <p className="caps">N° 01 — MMXXVI</p>
+        <p className="caps">N° 01</p>
       </div>
       <div className="hero__meta hero__meta--right">
         <p className="caps hero__scroll">

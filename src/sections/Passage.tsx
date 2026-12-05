@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { sceneOf } from '@/lib/scene'
 
 /**
- * 02 — Passage. A corridor built from nothing but CSS 3D: hairline ribs receding along Z inside
+ * 02 - Passage. A corridor built from nothing but CSS 3D: hairline ribs receding along Z inside
  * one perspective container. Scroll flies the camera down it; statements hang in the air at
  * intervals, out of focus in the distance, sharp as you reach them, gone as you pass.
  * The light at the far end is where the next scene's rectangle opens.
@@ -130,7 +130,7 @@ export default function Passage() {
         </div>
       </div>
 
-      <p className="scene-tag caps">N° 02 — Passage</p>
+      <p className="scene-tag caps">N° 02 · Passage</p>
       <p className="pass__count caps" aria-hidden>
         01 / 06
       </p>

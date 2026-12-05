@@ -6,7 +6,7 @@ import { reducedMotion } from '@/lib/scroll'
 import { getTheme } from '@/lib/theme'
 
 /**
- * 08 — Spiral. Scroll-driven. Eight glass cards stand on a helix around a trunk of live cabling,
+ * 08 - Spiral. Scroll-driven. Eight glass cards stand on a helix around a trunk of live cabling,
  * like the treads of a spiral stair. Scroll turns the stair and lifts it, so each card in turn
  * comes round to the front at eye level while the others wait above and below.
  *

@@ -4,7 +4,7 @@ import heroSrc from '@assets/processed/me-front-hero.webp'
 import { dwellTrigger } from '@/lib/scene'
 
 /**
- * 04 — Anatomy. Scroll-driven. The landing page you arrived on, as an object: it turns side-on
+ * 04 - Anatomy. Scroll-driven. The landing page you arrived on, as an object: it turns side-on
  * and comes apart into the five standing sheets it is made of, each named in
  * turn, then closes again. Pure CSS 3D (one preserve-3d card, five translateZ sheets).
  */
@@ -108,13 +108,13 @@ export default function Anatomy() {
             <svg className="ana__curve" viewBox="0 0 100 60" preserveAspectRatio="none">
               <path d="M2 58 C 22 58, 14 4, 98 2" />
             </svg>
-            <span className="ana__ease caps">expo.out — 2.8s</span>
+            <span className="ana__ease caps">expo.out · 2.8s</span>
             <span className="ana__tag caps">05 Motion</span>
           </div>
         </div>
       </div>
 
-      <p className="scene-tag caps">N° 04 — Anatomy</p>
+      <p className="scene-tag caps">N° 04 · Anatomy</p>
     </section>
   )
 }

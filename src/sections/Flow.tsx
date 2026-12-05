@@ -5,7 +5,7 @@ import { reducedMotion } from '@/lib/scroll'
 import { getTheme } from '@/lib/theme'
 
 /**
- * 05 — Flow. A self-playing film, fifteen seconds on a loop, nothing tied to scroll.
+ * 05 - Flow. A self-playing film, fifteen seconds on a loop, nothing tied to scroll.
  * The picture is a sheet of silk that never stops moving: a small fragment shader
  * (domain-warped noise, shaded as folds of satin) drawn at half resolution, which is why it
  * costs almost nothing. Over it, three lines pull into focus and leave, one every five seconds.
@@ -207,13 +207,13 @@ export default function Flow() {
       </div>
 
       <div className="flow__hud caps" aria-hidden>
-        <span>Film 01 — Flow</span>
+        <span>Film 01 · Flow</span>
         <span className="flow__progress">
           <span />
         </span>
         <span className="flow__code">00:00:00</span>
       </div>
-      <p className="scene-tag caps">N° 05 — Flow</p>
+      <p className="scene-tag caps">N° 05 · Flow</p>
     </section>
   )
 }

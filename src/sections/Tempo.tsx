@@ -5,7 +5,7 @@ import { reducedMotion } from '@/lib/scroll'
 import { getTheme } from '@/lib/theme'
 
 /**
- * 12 — Tempo. The sister film to Flow, with the energy turned up. Twenty seconds, looping,
+ * 12 - Tempo. The sister film to Flow, with the energy turned up. Twenty seconds, looping,
  * nothing tied to scroll.
  *
  * Picture: five ribbons of light crossing the frame (a fragment shader, half resolution). On
@@ -62,9 +62,8 @@ const RIBBON = {
   light: { base: hex('#ece7dd'), a: hex('#cf9438'), b: hex('#c0503f'), c: hex('#4f8fae'), hot: hex('#ffffff') },
 }
 const BEAT = 4
-const BEATS = 5
-const WALL = 'MAKE IT MOVE — MAKE IT MOVE — MAKE IT MOVE — MAKE IT MOVE — '
-const BORDER = 'KANISHQ SURENDRAN — MOTION, BY DESIGN — '.repeat(6)
+const BEATS = 4
+const BORDER = 'KANISHQ SURENDRAN · MOTION, BY DESIGN · '.repeat(6)
 // three reels: each spins through its column and stops on the word at STOP_AT,
 // with a couple more below it so the column reads as a drum, not a list that ran out
 const REELS = [
@@ -165,25 +164,15 @@ export default function Tempo() {
           dots.forEach((dot, i) => dot.classList.toggle('is-on', i === beat))
         },
       })
-      const at = (i: number) => i * BEAT
+      const at = (i: number) => (i - 1) * BEAT
       const out = (i: number) => at(i) + BEAT - 0.95 // every beat spends its last second leaving
       const show = (i: number) => tl.set(`.tempo__b${i + 1}`, { autoAlpha: 1 }, at(i))
       const hide = (i: number) => tl.set(`.tempo__b${i + 1}`, { autoAlpha: 0 }, at(i) + BEAT)
       // every beat kicks the picture: a ripple, and the ribbons move one step round the palette
-      for (let i = 0; i < BEATS; i++) {
+      for (let i = 1; i <= BEATS; i++) {
         tl.fromTo(state, { kick: 1 }, { kick: 0, duration: 1.8, ease: 'power2.out' }, at(i))
-        tl.to(state, { hue: (i + 1) / BEATS, duration: 1.6, ease: 'power2.inOut' }, at(i))
+        tl.to(state, { hue: i / BEATS, duration: 1.6, ease: 'power2.inOut' }, at(i))
       }
-
-      /* 1 ─ WALL. Five rows of the same line fill the screen top to bottom, alternate rows
-             running opposite ways, solid then outlined. Leaves: each row off its own side. */
-      show(0)
-      gsap.utils.toArray<HTMLElement>('.t1__row', el).forEach((row, i) => {
-        const dir = i % 2 ? 1 : -1
-        tl.fromTo(row, { xPercent: dir > 0 ? -58 : -4, opacity: 0 }, { xPercent: dir > 0 ? -34 : -28, opacity: 1, duration: BEAT - 0.95, ease: 'power2.out' }, at(0) + i * 0.07)
-          .to(row, { xPercent: dir > 0 ? 40 : -110, duration: 0.95, ease: 'power3.in' }, out(0))
-      })
-      hide(0)
 
       /* 2 ─ CORNERS. Four words, one driven in from each edge to its own corner, with a cross of
              hairlines drawn through the middle. Leaves: every word back out the way it came. */
@@ -275,15 +264,6 @@ export default function Tempo() {
       <canvas className="tempo__picture" ref={canvas} aria-hidden />
 
       <div className="tempo__stage serif" aria-hidden>
-        {/* 1 · wall */}
-        <div className="tempo__beatbox tempo__b1">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <p className={`t1__row${i % 2 ? ' t1__row--line' : ''}${i === 2 ? ' tempo__em' : ''}`} key={i}>
-              {WALL}
-            </p>
-          ))}
-        </div>
-
         {/* 2 · corners */}
         <div className="tempo__beatbox tempo__b2">
           <i className="t2__h" />
@@ -317,7 +297,7 @@ export default function Tempo() {
             <span>Then let it</span>
           </p>
           <p className="t4__word tempo__em">
-            {'rest'.split('').map((c, i) => (
+            {'REST'.split('').map((c, i) => (
               <span className="t4__l" key={i}>
                 <span>{c}</span>
               </span>
@@ -338,7 +318,7 @@ export default function Tempo() {
           <div className="t5__core">
             <p className="t5__mark">
               <span>K</span>
-              <span className="t5__dash">—</span>
+              <span className="t5__dash">·</span>
               <span>S</span>
             </p>
             <i className="t5__rule" />
@@ -352,7 +332,7 @@ export default function Tempo() {
       <p className="sr-only">Make it move. Make it mean something. Ease with expo.out. Then let it rest.</p>
 
       <div className="tempo__hud caps" aria-hidden>
-        <span>Film 03 — Tempo</span>
+        <span>Film 03 · Tempo</span>
         <span className="tempo__beats">
           {Array.from({ length: BEATS }, (_, i) => (
             <i className="tempo__beat" key={i} />
@@ -360,7 +340,7 @@ export default function Tempo() {
         </span>
         <span className="tempo__code">00:00:00</span>
       </div>
-      <p className="scene-tag caps">N° 12 — Tempo</p>
+      <p className="scene-tag caps">N° 12 · Tempo</p>
     </section>
   )
 }

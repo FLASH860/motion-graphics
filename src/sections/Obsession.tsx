@@ -4,13 +4,13 @@ import { onSceneShown, SKIP_INTRO } from '@/lib/scene'
 import { reducedMotion } from '@/lib/scroll'
 
 /**
- * 03 — Obsession. Self-playing. A ring of type turns in real 3D around a short statement:
+ * 03 - Obsession. Self-playing. A ring of type turns in real 3D around a short statement:
  * each letter is its own plane on a cylinder, so the near side passes in front of the words and
  * the far side behind them. A veil the colour of the page sits on the ring's axis, which is
  * what dims the far side (no per-letter work, no extra elements).
  * It spins up fast, settles to a slow cruise, and leans into the speed of your scroll.
  */
-const RING = 'DESIGN — MOTION — RHYTHM — DETAIL — '
+const RING = 'DESIGN · MOTION · RHYTHM · DETAIL · '
 const STEP = 360 / RING.length
 const CRUISE = 7 // degrees per second
 
@@ -106,7 +106,7 @@ export default function Obsession() {
         <p className="caps obs__note">Until it’s missing.</p>
       </div>
 
-      <p className="scene-tag caps">N° 03 — Obsession</p>
+      <p className="scene-tag caps">N° 03 · Obsession</p>
     </section>
   )
 }

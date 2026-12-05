@@ -5,7 +5,7 @@ import { createSequence, paintFilm } from '@/lib/frames'
 import { dwellTrigger, sceneOf } from '@/lib/scene'
 
 /**
- * 09 — Imprint. Scroll-driven, like the watch, but told a different way.
+ * 09 - Imprint. Scroll-driven, like the watch, but told a different way.
  * The film: strands of light fall, tangle, and weave themselves into a fingerprint (240 frames
  * on a canvas, scrubbed and eased exactly as in Movement).
  *
@@ -194,7 +194,7 @@ export default function Imprint() {
             <span className="imp__scan" />
           </div>
           <div className="imp__readout caps">
-            <span>ID — K.S.</span>
+            <span>ID · K.S.</span>
             <span className="imp__match">
               Match <b>00</b>%
             </span>
@@ -233,7 +233,7 @@ export default function Imprint() {
           <span />
         </span>
       </div>
-      <p className="scene-tag caps">N° 09 — Imprint</p>
+      <p className="scene-tag caps">N° 09 · Imprint</p>
     </section>
   )
 }

@@ -251,7 +251,7 @@ apart, and the outro puts the person back in the frame and lets him leave.
   their timeline; self-playing scenes use it as time to watch.
 - **Cursor** (`components/Cursor.tsx`). A dot that trails the pointer and becomes a label pill
   from `data-cursor`. Fine pointers only.
-- **Nav index.** "02 — Passage / 07", the label rolls as each scene takes over.
+- **Nav index.** "02 - Passage / 07", the label rolls as each scene takes over.
 - **`?nopre`** (dev only) skips the preloader and entrances for quick checks.
 
 ### Sections
@@ -349,6 +349,6 @@ with reduced motion.
 - Cormorant vs. a sharper didone (Bodoni Moda, as in holygrail) for the display face.
 - Light-theme surname picks up a faint cool tint where it crosses the navy shirt (a side effect
   of the difference blend). Alternative is a masked two-colour copy of the word.
-- Hero copy ("A study in motion", "N° 01 — MMXXVI") is placeholder wording.
+- Hero copy ("A study in motion") is placeholder wording.
 - `me-away.webp` is only 576x1024. It is cropped and upscaled 1.6x for the outro; a larger
   source would be sharper.

@@ -68,6 +68,16 @@ for (let y = 0; y < H; y++)
           if (nx >= 0 && ny >= 0 && nx < w && ny < h) hole[ny * w + nx] = 1
         }
     }
+// the chess pieces on the board are painted out the same way (rectangles in source pixels,
+// padded a little past each piece so no edge of it survives), leaving only smoke and the board
+const PIECES = [
+  { x0: 0, y0: 566, x1: 150, y1: 706 }, // queen and pawn, left
+  { x0: 176, y0: 646, x1: 222, y1: 706 }, // dark piece, centre left
+  { x0: 440, y0: 336, x1: 576, y1: 704 }, // king, right
+]
+for (const r of PIECES)
+  for (let cy = Math.floor(r.y0 / S); cy <= Math.ceil(r.y1 / S); cy++)
+    for (let cx = Math.floor(r.x0 / S); cx <= Math.ceil(r.x1 / S); cx++) if (cx < w && cy < h) hole[cy * w + cx] = 1
 const small = await sharp(plate, { raw: { width: W, height: H, channels: 3 } }).resize(w, h, { fit: 'fill' }).raw().toBuffer()
 const col = new Float32Array(w * h * 3)
 const known = new Uint8Array(w * h)

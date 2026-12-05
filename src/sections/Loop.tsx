@@ -9,7 +9,7 @@ import { reducedMotion } from '@/lib/scroll'
 gsap.registerPlugin(MorphSVGPlugin, DrawSVGPlugin, MotionPathPlugin)
 
 /**
- * 10 — Loop. A self-playing 2D short, about 36 seconds, drawn in SVG and driven by one GSAP
+ * 10 - Loop. A self-playing 2D short, about 36 seconds, drawn in SVG and driven by one GSAP
  * timeline that repeats without a seam. Not tied to scroll. Two colours: ink and one accent.
  *
  * One dot goes the whole way round, and every scene hands its shape to the next:
@@ -474,7 +474,7 @@ export default function Loop() {
           <span>Fall</span>
         </i>
       </p>
-      <p className="scene-tag caps">N° 10 — Loop</p>
+      <p className="scene-tag caps">N° 10 · Loop</p>
     </section>
   )
 }

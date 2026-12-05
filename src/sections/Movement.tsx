@@ -5,7 +5,7 @@ import { createSequence, paintFilm } from '@/lib/frames'
 import { dwellTrigger, sceneOf } from '@/lib/scene'
 
 /**
- * 06 — Movement. The watch film, scrubbed by scroll. 240 frames are drawn to one canvas
+ * 06 - Movement. The watch film, scrubbed by scroll. 240 frames are drawn to one canvas
  * (an image sequence scrubs cleaner than seeking a video, and equally well backwards); the
  * drawn frame eases toward the scroll position, which is what makes it feel weighted.
  *
@@ -163,7 +163,7 @@ export default function Movement() {
           <span />
         </span>
       </div>
-      <p className="scene-tag caps">N° 06 — Movement</p>
+      <p className="scene-tag caps">N° 06 · Movement</p>
     </section>
   )
 }
