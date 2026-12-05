@@ -10,11 +10,11 @@ export default function TourHud() {
     <>
       <div className="tour-veil" ref={registerVeil} aria-hidden />
       <div className={`tour-hud${state === 'playing' ? ' is-on' : ''}`} role="status" aria-live="polite">
-        <span className="caps tour-hud__label">Playing. Scroll or press any key to take over.</span>
+        <span className="caps tour-hud__label">Playing. Press Stop to take over.</span>
         <span className="tour-hud__bar" aria-hidden>
           <i style={{ transform: `scaleX(${progress})` }} />
         </span>
-        <button className="caps tour-hud__stop" onClick={stopTour} data-tour-keep data-cursor="Stop" type="button">
+        <button className="caps tour-hud__stop" onClick={stopTour} data-cursor="Stop" type="button">
           Stop
         </button>
       </div>

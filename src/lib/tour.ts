@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { jumpTo } from '@/lib/scroll'
+import { holdScroll, jumpTo } from '@/lib/scroll'
 import { TRANSITION } from '@/lib/scene'
 
 /**
@@ -9,8 +9,8 @@ import { TRANSITION } from '@/lib/scene'
  * timeline that moves the scroll position at a chosen pace: slowly and evenly through each
  * scene's own stretch (so a scrubbed film plays at about its natural speed and a self-playing
  * film gets its full length), and with a long eased move through every transition. The visitor
- * is never "scrolling": nothing jumps, nothing stops, it just plays. Any wheel, touch, key or
- * click hands the page straight back. At the end the page dissolves to the top and rests there.
+ * is never "scrolling": nothing jumps, nothing stops, it just plays. Only the Stop button
+ * hands the page back (scrolling is parked meanwhile). At the end the page dissolves to the top and rests there.
  */
 
 /** seconds each scene is allowed once it is fully open (index 1-based, see App.tsx) */
@@ -41,7 +41,6 @@ export const useTourProgress = () => useSyncExternalStore(subscribe, () => progr
 
 let tl: gsap.core.Timeline | null = null
 let veil: HTMLElement | null = null
-let off: (() => void) | null = null
 let heroHeld = false
 let prep: (() => void) | null = null
 
@@ -68,8 +67,7 @@ export function stopTour() {
   if (state === 'idle') return
   tl?.kill()
   tl = null
-  off?.()
-  off = null
+  holdScroll(false)
   if (veil) {
     gsap.killTweensOf(veil)
     gsap.set(veil, { autoAlpha: 0 })
@@ -132,15 +130,7 @@ export function startTour() {
     }, total + 0.2)
   }
 
-  // the visitor takes over at the first sign of intent
-  const take = (e: Event) => {
-    if ((e.target as Element | null)?.closest?.('[data-tour-keep]')) return
-    stopTour()
-  }
-  const opts = { capture: true, passive: true } as const
-  const evs = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
-  evs.forEach((n) => window.addEventListener(n, take, opts))
-  off = () => evs.forEach((n) => window.removeEventListener(n, take, opts))
-
+  // only the Stop button hands the page back; everything else (the theme switch included) leaves it playing
+  holdScroll(true)
   set('playing')
 }

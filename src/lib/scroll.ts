@@ -41,3 +41,9 @@ export function jumpTo(y: number) {
   if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
   else window.scrollTo(0, y)
 }
+
+/** While the tour carries the page, the visitor's own scrolling is parked (it would fight the tour). */
+export function holdScroll(on: boolean) {
+  if (on) lenis?.stop()
+  else if (!locked) lenis?.start()
+}
