@@ -146,6 +146,44 @@
   }
 }
 
+/* play: starts the guided tour (see lib/tour.ts) */
+.hero__play {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--fg);
+  cursor: none;
+}
+.hero__play-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transition: background-color 0.9s var(--ease-expo), border-color 0.9s var(--ease-expo), color 0.9s var(--ease-expo);
+}
+.hero__play-icon svg {
+  width: 11px;
+  height: 11px;
+  margin-left: 2px;
+  fill: currentColor;
+}
+.hero__play:hover .hero__play-icon,
+.hero__play:focus-visible .hero__play-icon {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+.hero__play:disabled {
+  opacity: 0.4;
+}
+
 /* ── small screens: the portrait leads, type scales with the width ── */
 @media (max-width: 760px) {
   .hero__figure {

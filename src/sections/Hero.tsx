@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import heroSrc from '@assets/processed/me-front-hero.webp'
 import { reducedMotion } from '@/lib/scroll'
+import { startTour, useTour } from '@/lib/tour'
 import { SKIP_INTRO, dwellTrigger } from '@/lib/scene'
 
 const Chars = ({ text }: { text: string }) => (
@@ -30,6 +31,7 @@ function fit(el: HTMLElement, target: number, maxPx: number) {
  */
 export default function Hero({ play }: { play: boolean }) {
   const root = useRef<HTMLElement>(null)
+  const tour = useTour()
   const entrance = useRef<gsap.core.Timeline | null>(null)
 
   useLayoutEffect(() => {
@@ -162,6 +164,16 @@ export default function Hero({ play }: { play: boolean }) {
           Scroll
           <span className="hero__scroll-line" aria-hidden />
         </p>
+        {!reducedMotion() && (
+          <button className="hero__play caps" type="button" onClick={startTour} disabled={tour !== 'idle'} data-cursor="Play" aria-label="Play the site from start to finish">
+            <span className="hero__play-icon" aria-hidden>
+              <svg viewBox="0 0 12 12">
+                <path d="M3.2 1.6v8.8L10.4 6z" />
+              </svg>
+            </span>
+            Play
+          </button>
+        )}
       </div>
     </section>
   )

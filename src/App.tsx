@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Preloader from '@/components/Preloader'
 import Nav from '@/components/Nav'
 import Cursor from '@/components/Cursor'
+import TourHud from '@/components/TourHud'
 import Scene from '@/components/Scene'
 import Hero from '@/sections/Hero'
 import Passage from '@/sections/Passage'
@@ -83,6 +84,7 @@ export default function App() {
           <Exit />
         </Scene>
       </main>
+      <TourHud />
       <Cursor />
       <div className="grain" aria-hidden />
     </>
