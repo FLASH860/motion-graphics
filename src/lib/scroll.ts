@@ -35,3 +35,9 @@ export function lockScroll(on: boolean) {
     lenis?.stop()
   } else lenis?.start()
 }
+
+/** Put the page at `y` this instant (no smoothing), keeping Lenis and ScrollTrigger in step. */
+export function jumpTo(y: number) {
+  if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
+  else window.scrollTo(0, y)
+}
