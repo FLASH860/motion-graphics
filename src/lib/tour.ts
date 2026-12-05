@@ -100,12 +100,14 @@ export function startTour() {
   if (tops.length && proxy.y >= tops[0] && line.duration() === 0) line.to({}, { duration: 0.01 })
 
   // keep updating with the timeline
+  // (the page is only driven until the film ends: during the dissolve it must stay where the
+  // ending put it, at the top, or this callback would drag it straight back to the outro)
+  const total = line.duration()
   line.eventCallback('onUpdate', () => {
-    jumpTo(proxy.y)
-    progress = line.progress()
+    if (line.time() <= total) jumpTo(proxy.y)
+    progress = Math.min(1, line.time() / total)
     emit()
   })
-  const total = line.duration()
 
   // ending: the page dissolves into the background, the top is restored out of sight, and the
   // home page then builds itself exactly as it does when the site first opens
