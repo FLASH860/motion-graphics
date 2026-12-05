@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { createSequence, paintFilm } from '@/lib/frames'
 import { dwellTrigger, sceneOf } from '@/lib/scene'
+import { isTouring } from '@/lib/tour'
 
 /**
  * 06 - Movement. The watch film, scrubbed by scroll. 240 frames are drawn to one canvas
@@ -62,7 +63,7 @@ export default function Movement() {
     }
     const tick = (_t: number, deltaMs: number) => {
       const d = target - current
-      if (Math.abs(d) < 0.004) current = target
+      if (Math.abs(d) < 0.004 || isTouring()) current = target
       else current += d * Math.min(1, (Math.min(deltaMs, 64) / 1000) * 13)
       draw()
       // keep ready-to-draw bitmaps around the playhead, weighted toward where it is heading

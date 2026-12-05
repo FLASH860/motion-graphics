@@ -110,6 +110,18 @@ export default function Hero({ play }: { play: boolean }) {
     }
   }, [])
 
+  // the tour's ending rebuilds the home page the way it first appears
+  useEffect(() => {
+    const reset = () => entrance.current?.pause(0)
+    const again = () => entrance.current?.restart()
+    window.addEventListener('hero:reset', reset)
+    window.addEventListener('hero:play', again)
+    return () => {
+      window.removeEventListener('hero:reset', reset)
+      window.removeEventListener('hero:play', again)
+    }
+  }, [])
+
   useEffect(() => {
     if (!play) return
     if (SKIP_INTRO) entrance.current?.progress(1)

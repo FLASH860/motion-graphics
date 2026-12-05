@@ -18,6 +18,7 @@ import Crystal from '@/sections/Crystal'
 import Tempo from '@/sections/Tempo'
 import Exit from '@/sections/Exit'
 import { initScroll, lockScroll } from '@/lib/scroll'
+import { registerTourPrep } from '@/lib/tour'
 import { SKIP_INTRO } from '@/lib/scene'
 
 export default function App() {
@@ -26,6 +27,13 @@ export default function App() {
   const [loaderGone, setLoaderGone] = useState(SKIP_INTRO)
 
   useEffect(() => initScroll(), [])
+  // the tour plays the films in real time, so their frames must already be coming
+  useEffect(() => {
+    registerTourPrep(() => {
+      preloadWatch()
+      preloadStrands()
+    })
+  }, [])
   useEffect(() => lockScroll(!loaderGone), [loaderGone])
   // once the intro is over, fetch the watch frames in the background, well before they are needed
   useEffect(() => {

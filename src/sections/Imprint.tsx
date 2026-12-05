@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { createSequence, paintFilm } from '@/lib/frames'
 import { dwellTrigger, sceneOf } from '@/lib/scene'
+import { isTouring } from '@/lib/tour'
 
 /**
  * 09 - Imprint. Scroll-driven, like the watch, but told a different way.
@@ -63,7 +64,7 @@ export default function Imprint() {
     }
     const tick = (_t: number, deltaMs: number) => {
       const d = target - current
-      if (Math.abs(d) < 0.004) current = target
+      if (Math.abs(d) < 0.004 || isTouring()) current = target
       else current += d * Math.min(1, (Math.min(deltaMs, 64) / 1000) * 13)
       draw()
       sequence.window(Math.round(current), d >= 0 ? 1 : -1)
