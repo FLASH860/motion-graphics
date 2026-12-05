@@ -14,8 +14,8 @@ import { TRANSITION } from '@/lib/scene'
  */
 
 /** seconds each scene is allowed once it is fully open (index 1-based, see App.tsx) */
-const HOLD = [5, 14, 9, 12, 15, 18, 15, 15, 16, 37, 16, 16.5, 8]
-const MOVE = 3.4 // seconds for every transition to open
+const HOLD = [1.8, 11, 7, 9, 12, 13, 12, 12, 12, 32, 12, 13, 7]
+const MOVE = 2.8 // seconds for every transition to open
 const FADE = 1.3 // seconds for the dissolve back to the top
 
 export type TourState = 'idle' | 'playing' | 'ending'
