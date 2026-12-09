@@ -12,6 +12,7 @@ import { goHome } from '@/lib/tour'
  * so he walks away from the background as you scroll and as the pointer moves.
  */
 const LINKS = [
+  { label: 'Portfolio', href: 'https://kanishq-surendran.vercel.app' },
   { label: 'GitHub', href: 'https://github.com/FLASH860' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/kanishq-surendran-058010333' },
 ]
@@ -157,7 +158,6 @@ export default function Exit() {
       </div>
 
       <p className="scene-tag caps">N° 13 · Exit</p>
-      <p className="exit__legal caps exit__fade">Made by hand</p>
     </section>
   )
 }

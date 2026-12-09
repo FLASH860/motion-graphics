@@ -150,11 +150,6 @@
   opacity: 1;
   color: var(--accent);
 }
-.exit__legal {
-  position: absolute;
-  right: var(--pad);
-  bottom: clamp(18px, 2.4vw, 32px);
-}
 
 @media (max-width: 900px) {
   .exit {
@@ -187,7 +182,4 @@
   .exit__links {
     font-size: 8.4vw;
   }
-  .exit__legal {
-    display: none;
   }
-}
