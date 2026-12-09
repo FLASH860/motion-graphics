@@ -38,6 +38,8 @@ export default function Crystal() {
     const slab = el.querySelector<HTMLElement>('.cry__slab')!
     glass.push(liquidGlass(slab, { bezel: 58, depth: 64, blur: 6, saturate: 1.55, brightness: 1.05, falloff: 2.0 }))
     el.querySelectorAll<HTMLElement>('.cry__lens').forEach((lens) => glass.push(liquidGlass(lens, { bezel: 'full', depth: 16, blur: 0, saturate: 1.4, brightness: 1.06, falloff: 2.2 })))
+    const GEM: [number, number][] = [[0.5, 0], [1, 0.3], [0.82, 1], [0.18, 1], [0, 0.3]]
+    el.querySelectorAll<HTMLElement>('.cry__gem').forEach((gem) => glass.push(liquidGlass(gem, { bezel: 0.2 * gem.offsetWidth, depth: 22, blur: 3, saturate: 1.7, brightness: 1.1, falloff: 1.6, polygon: GEM })))
     el.querySelectorAll<HTMLElement>('.cry__chip').forEach((chip) => glass.push(liquidGlass(chip, { bezel: 12, depth: 9, blur: 2, saturate: 1.5, brightness: 1.08, falloff: 1.8 })))
 
     const ctx = gsap.context(() => {
@@ -57,12 +59,16 @@ export default function Crystal() {
         const dir = i % 2 ? -1 : 1
         ambient.add(gsap.fromTo(gem, { y: -30 * dir, x: -18 * dir }, { y: 30 * dir, x: 18 * dir, duration: 3.6 + i * 0.9, ease: 'sine.inOut', repeat: -1, yoyo: true }), 0)
         ambient.add(gsap.fromTo(gem, { rotateY: -42 * dir, rotate: -14 * dir }, { rotateY: 42 * dir, rotate: 14 * dir, duration: 5.2 + i * 1.1, ease: 'sine.inOut', repeat: -1, yoyo: true }), 0)
+        // the facets re-light as the stone turns (same clock as the turn)
+        ambient.add(gsap.fromTo(gem, { '--ph': -dir }, { '--ph': dir, duration: 5.2 + i * 1.1, ease: 'sine.inOut', repeat: -1, yoyo: true }), 0)
       })
       // the word behind the glass never stops passing
       ambient.add(gsap.fromTo('.cry__word > span', { xPercent: 0 }, { xPercent: -50, duration: 22, ease: 'none', repeat: -1 }), 0)
       // two lenses cross the frame, bending whatever they pass over
       ambient.add(gsap.fromTo('.cry__lens--a', { x: '-20vw', y: '8vh' }, { x: '120vw', y: '-10vh', duration: 11, ease: 'none', repeat: -1 }), 0)
       ambient.add(gsap.fromTo('.cry__lens--b', { x: '118vw', y: '-6vh' }, { x: '-18vw', y: '12vh', duration: 15, ease: 'none', repeat: -1 }), 0)
+      // the light source hangs above the slab and sways, so the highlight is always moving a little
+      ambient.add(gsap.fromTo('.cry__slab', { '--sy': '-6%' }, { '--sy': '16%', duration: 6.5, ease: 'sine.inOut', repeat: -1, yoyo: true }), 0)
       // and the slab itself floats
       ambient.add(gsap.fromTo('.cry__float', { y: -12, rotate: -0.7 }, { y: 12, rotate: 0.7, duration: 4.4, ease: 'sine.inOut', repeat: -1, yoyo: true }), 0)
 
@@ -74,7 +80,7 @@ export default function Crystal() {
         cycle
           .set(line, { autoAlpha: 1 }, t)
           .fromTo(spans, { yPercent: 118 }, { yPercent: 0, duration: 1.7, stagger: 0.12 }, t + 0.15)
-          .fromTo('.cry__glint', { xPercent: -160 }, { xPercent: 420, duration: 2.6, ease: 'power2.inOut' }, t)
+          .fromTo('.cry__slab', { '--sx': '-14%' }, { '--sx': '112%', duration: 3.2, ease: 'power2.inOut' }, t)
           .to(spans, { yPercent: -118, duration: 0.9, ease: 'expo.in', stagger: 0.07 }, t + BEAT - 1.0)
           .set(line, { autoAlpha: 0 }, t + BEAT)
       })
@@ -101,9 +107,13 @@ export default function Crystal() {
         const slab = el.querySelector<HTMLElement>('.cry__slab')!
         const rx = gsap.quickTo(slab, 'rotateX', { duration: 1.6, ease: 'power3.out' })
         const ry = gsap.quickTo(slab, 'rotateY', { duration: 1.6, ease: 'power3.out' })
+        // the highlight slides the opposite way to the tilt, as a reflection does
+        gsap.set(slab, { '--px': 0 })
+        const px = gsap.quickTo(slab, '--px', { duration: 1.6, ease: 'power3.out' })
         const onMove = (e: PointerEvent) => {
           ry((e.clientX / window.innerWidth - 0.5) * 9)
           rx(-(e.clientY / window.innerHeight - 0.5) * 7)
+          px(-(e.clientX / window.innerWidth - 0.5) * 36)
         }
         window.addEventListener('pointermove', onMove, { passive: true })
         removeMove = () => window.removeEventListener('pointermove', onMove)
@@ -138,11 +148,11 @@ export default function Crystal() {
           <i className="f2" />
           <i className="f3" />
           <i className="f4" />
+          <i className="rim" />
         </span>
 
         <div className="cry__float">
         <div className="cry__slab">
-          <span className="cry__glint" aria-hidden />
           <p className="caps cry__label">Glass: nothing but light and blur</p>
           <div className="cry__lines serif">
             {LINES.map(([a, b], i) => (
@@ -188,12 +198,14 @@ export default function Crystal() {
           <i className="f2" />
           <i className="f3" />
           <i className="f4" />
+          <i className="rim" />
         </span>
         <span className="cry__gem cry__gem--c" aria-hidden>
           <i className="f1" />
           <i className="f2" />
           <i className="f3" />
           <i className="f4" />
+          <i className="rim" />
         </span>
       </div>
 

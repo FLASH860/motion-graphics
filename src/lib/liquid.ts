@@ -38,6 +38,61 @@ type Options = {
   brightness?: number
   /** falloff of the bend from the rim inward; higher keeps it tight to the edge */
   falloff?: number
+  /** a polygon outline in 0..1 of the element's box (the element must be clipped to the same shape) */
+  polygon?: [number, number][]
+}
+
+function drawPolyMap(w: number, h: number, pts: [number, number][], bezel: number, falloff: number) {
+  const cv = document.createElement('canvas')
+  cv.width = w
+  cv.height = h
+  const ctx = cv.getContext('2d')!
+  const img = ctx.createImageData(w, h)
+  const px = img.data
+  const P = pts.map(([x, y]) => [x * w, y * h] as const)
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const X = x + 0.5
+      const Y = y + 0.5
+      // inside test (even-odd) and the nearest point on the outline
+      let inside = false
+      let best = Infinity
+      let bx = 0
+      let by = 0
+      for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+        const [x1, y1] = P[j]
+        const [x2, y2] = P[i]
+        if (y1 > Y !== y2 > Y && X < ((x2 - x1) * (Y - y1)) / (y2 - y1) + x1) inside = !inside
+        const ex = x2 - x1
+        const ey = y2 - y1
+        const t = Math.max(0, Math.min(1, ((X - x1) * ex + (Y - y1) * ey) / (ex * ex + ey * ey)))
+        const cx = x1 + t * ex
+        const cy = y1 + t * ey
+        const d2 = (X - cx) * (X - cx) + (Y - cy) * (Y - cy)
+        if (d2 < best) {
+          best = d2
+          bx = cx
+          by = cy
+        }
+      }
+      const i4 = (y * w + x) * 4
+      let R = 128
+      let G = 128
+      const d = Math.sqrt(best)
+      if (inside && d > 0.001 && d < bezel) {
+        const t = d / bezel
+        const m = Math.pow(1 - t, falloff) * Math.min(1, d / 1.5 + 0.35)
+        R = 128 + (127 * (X - bx) * m) / d // inward: from the outline toward the point
+        G = 128 + (127 * (Y - by) * m) / d
+      }
+      px[i4] = R
+      px[i4 + 1] = G
+      px[i4 + 2] = 128
+      px[i4 + 3] = 255
+    }
+  }
+  ctx.putImageData(img, 0, 0)
+  return cv.toDataURL('image/png')
 }
 
 function drawMap(w: number, h: number, r: number, bezel: number, falloff: number) {
@@ -130,7 +185,7 @@ export function liquidGlass(el: HTMLElement, o: Options) {
     image.setAttribute('y', '0')
     image.setAttribute('width', String(w))
     image.setAttribute('height', String(h))
-    image.setAttribute('href', drawMap(w, h, r, bezel, o.falloff ?? 2.2))
+    image.setAttribute('href', o.polygon ? drawPolyMap(w, h, o.polygon, bezel, o.falloff ?? 2.2) : drawMap(w, h, r, bezel, o.falloff ?? 2.2))
     disp.setAttribute('scale', String(o.depth * 2))
     el.style.setProperty('backdrop-filter', `url(#${id})${tail}`)
   }

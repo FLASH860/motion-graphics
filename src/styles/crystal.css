@@ -3,7 +3,7 @@
   /* glass recipe, per theme */
   --glass-fill: linear-gradient(140deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 46%, rgba(255, 255, 255, 0.05));
   --glass-edge: rgba(255, 255, 255, 0.14);
-  --rim: linear-gradient(140deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.12) 26%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.14) 74%, rgba(255, 255, 255, 0.7));
+  --rim: linear-gradient(var(--ra, 140deg), rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.12) 26%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.14) 74%, rgba(255, 255, 255, 0.7));
   --sheen: radial-gradient(120% 70% at 16% 0%, rgba(255, 255, 255, 0.2), transparent 58%), radial-gradient(90% 60% at 92% 100%, rgba(255, 255, 255, 0.1), transparent 62%);
   --glass-hi: rgba(255, 255, 255, 0.55);
   --glass-lo: rgba(0, 0, 0, 0.35);
@@ -11,6 +11,9 @@
   --facet-hi: rgba(255, 255, 255, 0.34);
   --facet-mid: rgba(255, 255, 255, 0.1);
   --facet-lo: rgba(0, 0, 0, 0.22);
+  --spec-hot: 0.6;
+  --spec-soft: 0.17;
+  --spec-arc: 0.2;
   --pool-a: #d39a4e;
   --pool-b: #a8322b;
   --pool-c: #2d6a86;
@@ -24,7 +27,7 @@
 :root[data-theme='light'] .cry {
   --glass-fill: linear-gradient(140deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.1) 46%, rgba(255, 255, 255, 0.22));
   --glass-edge: rgba(255, 255, 255, 0.7);
-  --rim: linear-gradient(140deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.25) 26%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.3) 74%, rgba(255, 255, 255, 0.95));
+  --rim: linear-gradient(var(--ra, 140deg), rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.25) 26%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.3) 74%, rgba(255, 255, 255, 0.95));
   --sheen: radial-gradient(120% 70% at 16% 0%, rgba(255, 255, 255, 0.55), transparent 58%), radial-gradient(90% 60% at 92% 100%, rgba(255, 255, 255, 0.3), transparent 62%);
   --glass-hi: rgba(255, 255, 255, 1);
   --glass-lo: rgba(120, 96, 60, 0.22);
@@ -32,6 +35,9 @@
   --facet-hi: rgba(255, 255, 255, 0.7);
   --facet-mid: rgba(255, 255, 255, 0.28);
   --facet-lo: rgba(120, 96, 60, 0.16);
+  --spec-hot: 0.95;
+  --spec-soft: 0.5;
+  --spec-arc: 0.55;
   --pool-a: #e0a04a;
   --pool-b: #cf5a44;
   --pool-c: #4d93b3;
@@ -164,33 +170,32 @@
   overflow: hidden;
   will-change: transform;
 }
-/* a soft body of light across the glass, brightest where the corner catches it */
+/* The light. One source sits above the slab (--sx, --sy) and moves: it sweeps across on every
+   change of line, sways on its own, and slides against the tilt of the pointer. It lights the glass
+   the way it would light a curved surface: a tight hot spot, a wide soft body, a bowed reflection
+   arc above it and a faint bounce from below. The rim tilts with it. */
+.cry__slab {
+  --sx: 30%;
+  --sy: 0%;
+  --px: 0;
+  --lx: calc(var(--sx) + var(--px) * 1%);
+  --ra: calc(118deg + var(--px) * 1.4deg);
+}
 .cry__slab::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--sheen);
+  background:
+    radial-gradient(16% 26% at var(--lx) calc(var(--sy) + 4%), rgba(255, 255, 255, var(--spec-hot)), transparent 100%),
+    radial-gradient(62% 88% at var(--lx) var(--sy), rgba(255, 255, 255, var(--spec-soft)), transparent 72%),
+    radial-gradient(150% 130% at var(--lx) calc(var(--sy) - 78%), transparent 62%, rgba(255, 255, 255, var(--spec-arc)) 64.5%, transparent 71%),
+    radial-gradient(80% 46% at calc(112% - var(--lx)) 122%, rgba(255, 255, 255, 0.14), transparent 70%);
   pointer-events: none;
 }
-.cry__slab > :not(.cry__glint) {
+.cry__slab > * {
   position: relative;
   z-index: 1;
-}
-.cry__slab > .cry__glint {
-  z-index: 2;
-}
-/* the specular pass */
-.cry__glint {
-  position: absolute;
-  top: -20%;
-  left: 0;
-  width: 26%;
-  height: 140%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.3) 45%, rgba(255, 255, 255, 0.05) 60%, transparent);
-  transform: translateX(-160%) skewX(-14deg);
-  pointer-events: none;
-  will-change: transform;
 }
 .cry__label {
   color: var(--fg);
@@ -262,22 +267,33 @@
   position: absolute;
   inset: 0;
 }
-/* crown, left and right pavilion, table: each catches the light differently */
+/* crown, left and right pavilion, table: each catches the light differently, and the angle of
+   that light turns with the stone (--ph runs -1..1 on the same clock as its rotation) */
+.cry__gem {
+  --ph: 0;
+}
 .cry__gem .f1 {
   clip-path: polygon(50% 0%, 100% 30%, 50% 40%, 0% 30%);
-  background: linear-gradient(180deg, var(--facet-hi), var(--facet-mid));
+  background: linear-gradient(calc(180deg + var(--ph) * 38deg), var(--facet-hi), var(--facet-mid) 70%, transparent);
+  opacity: calc(0.82 + var(--ph) * 0.18);
 }
 .cry__gem .f2 {
   clip-path: polygon(0% 30%, 50% 40%, 18% 100%);
-  background: linear-gradient(200deg, var(--facet-mid), var(--facet-lo));
+  background: linear-gradient(calc(200deg - var(--ph) * 44deg), var(--facet-mid), var(--facet-lo));
 }
 .cry__gem .f3 {
   clip-path: polygon(100% 30%, 82% 100%, 50% 40%);
-  background: linear-gradient(160deg, var(--facet-hi), var(--facet-mid) 70%);
+  background: linear-gradient(calc(160deg + var(--ph) * 44deg), var(--facet-hi), var(--facet-mid) 70%, transparent);
+  opacity: calc(0.78 - var(--ph) * 0.22);
 }
 .cry__gem .f4 {
   clip-path: polygon(50% 40%, 82% 100%, 18% 100%);
-  background: linear-gradient(180deg, var(--facet-lo), var(--facet-mid));
+  background: linear-gradient(180deg, var(--facet-lo), transparent 80%);
+}
+/* a hairline of light round the edge, brighter on the side facing the light */
+.cry__gem .rim {
+  clip-path: polygon(evenodd, 50% 0%, 100% 30%, 82% 100%, 18% 100%, 0% 30%, 50% 1.7%, 98.4% 30.8%, 81% 98.6%, 19% 98.6%, 1.6% 30.8%);
+  background: linear-gradient(calc(150deg + var(--ph) * 50deg), rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.1) 40%, rgba(255, 255, 255, 0.05) 62%, rgba(255, 255, 255, 0.6));
 }
 .cry__gem--a {
   --g: clamp(90px, 13vw, 200px);
