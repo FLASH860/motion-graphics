@@ -108,9 +108,24 @@ export default function Scene({ index, name, dwell = 0, enter = 'rect', first, l
           end: () => `+=${TRANSITION * unit()}`,
           scrub: true,
           invalidateOnRefresh: true,
-          onUpdate: enter === 'rect' ? undefined : (self) => (pin.style.clipPath = clipFor(enter, self.progress, pin.offsetWidth, pin.offsetHeight)),
+          // (while the shape is open the pin is kept a hair under opaque: otherwise the compositor
+          // treats the whole bounding box of the arc / columns / blade as covered, stops drawing the
+          // outgoing scene there, and the corners the shape has not reached yet show raw static)
+          onUpdate:
+            enter === 'rect'
+              ? undefined
+              : (self) => {
+                  pin.style.clipPath = clipFor(enter, self.progress, pin.offsetWidth, pin.offsetHeight)
+                  pin.style.opacity = self.progress >= 1 ? '' : '0.999'
+                },
           // belt and braces: once past the transition the scene is fully open, whatever the last scrub frame was
-          onLeave: enter === 'rect' ? undefined : () => (pin.style.clipPath = 'none'),
+          onLeave:
+            enter === 'rect'
+              ? undefined
+              : () => {
+                  pin.style.clipPath = 'none'
+                  pin.style.opacity = ''
+                },
         },
       })
 
