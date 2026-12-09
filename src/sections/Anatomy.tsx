@@ -108,7 +108,7 @@ export default function Anatomy() {
             <svg className="ana__curve" viewBox="0 0 100 60" preserveAspectRatio="none">
               <path d="M2 58 C 22 58, 14 4, 98 2" />
             </svg>
-            <span className="ana__ease caps">expo.out · 2.8s</span>
+            <span className="ana__ease caps">Slow finish · 2.8s</span>
             <span className="ana__tag caps">05 Motion</span>
           </div>
         </div>

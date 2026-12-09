@@ -69,7 +69,7 @@ const BORDER = 'KANISHQ SURENDRAN · MOTION, BY DESIGN · '.repeat(6)
 const REELS = [
   ['FADE', 'SLIDE', 'SCALE', 'TURN', 'HOLD', 'WAIT', 'EASE', 'DRIFT', 'SETTLE'],
   ['IN', 'OUT', 'UP', 'ON', 'BY', 'TO', 'WITH', 'FROM', 'THROUGH'],
-  ['linear', 'sine', 'quad', 'cubic', 'quart', 'back', 'expo.out', 'circ', 'power4'],
+  ['haste', 'force', 'speed', 'noise', 'panic', 'habit', 'grace', 'calm', 'rhythm'],
 ]
 const REEL_LEN = REELS[0].length
 const STOP_AT = 6
@@ -329,7 +329,7 @@ export default function Tempo() {
         </div>
       </div>
 
-      <p className="sr-only">Make it move. Make it mean something. Ease with expo.out. Then let it rest.</p>
+      <p className="sr-only">Make it move. Make it mean something. Ease with grace. Then let it rest.</p>
 
       <div className="tempo__hud caps" aria-hidden>
         <span>Film 03 · Tempo</span>
