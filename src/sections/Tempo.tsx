@@ -67,9 +67,9 @@ const BORDER = 'KANISHQ SURENDRAN · MOTION, BY DESIGN · '.repeat(6)
 // three reels: each spins through its column and stops on the word at STOP_AT,
 // with a couple more below it so the column reads as a drum, not a list that ran out
 const REELS = [
-  ['FADE', 'SLIDE', 'SCALE', 'TURN', 'HOLD', 'WAIT', 'EASE', 'DRIFT', 'SETTLE'],
-  ['IN', 'OUT', 'UP', 'ON', 'BY', 'TO', 'WITH', 'FROM', 'THROUGH'],
-  ['haste', 'force', 'speed', 'noise', 'panic', 'habit', 'grace', 'calm', 'rhythm'],
+  ['ONE', 'EACH', 'ANY', 'THIS', 'THAT', 'SOME', 'EVERY', 'ALL', 'NO'],
+  ['SHOT', 'CUT', 'SCENE', 'BEAT', 'TAKE', 'MOMENT', 'FRAME', 'SECOND', 'SPAN'],
+  ['stalls', 'fades', 'drifts', 'waits', 'slips', 'passes', 'counts', 'lasts', 'shows'],
 ]
 const REEL_LEN = REELS[0].length
 const STOP_AT = 6
@@ -329,7 +329,7 @@ export default function Tempo() {
         </div>
       </div>
 
-      <p className="sr-only">Make it move. Make it mean something. Ease with grace. Then let it rest.</p>
+      <p className="sr-only">Make it move. Make it mean something. Every frame counts. Then let it rest.</p>
 
       <div className="tempo__hud caps" aria-hidden>
         <span>Film 03 · Tempo</span>
