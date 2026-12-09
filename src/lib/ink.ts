@@ -53,9 +53,13 @@ void main(){
   gl_FragColor = vec4(0.0, 0.0, 0.0, a);
 }`
 
-let sheetUrl: string | null = null
+// Two pre-rendered blots, used in turn, so every switch has its own shape without any work at
+// switch time. (Re-rendering a 3840x2160 sheet right after a switch froze the page for a moment.)
+let sheets: string[] = []
+let used = 0
 let building: Promise<void> | null = null
 let origin = { x: 0.95, y: 0.05 }
+let gen = 0
 
 function render(): Promise<string | null> {
   const c = document.createElement('canvas')
@@ -95,36 +99,55 @@ function render(): Promise<string | null> {
   )
 }
 
-/** Pre-render the sheet for the toggle's current screen position (call on idle + resize). */
+async function buildSheet() {
+  const url = await render()
+  if (!url) return null
+  const img = new Image()
+  img.src = url
+  await img.decode().catch(() => {})
+  return url
+}
+
+/** Pre-render the sheets for the toggle's current screen position (call on idle + resize). */
 export function prepareInk(button?: HTMLElement | null) {
   if (button) {
     const r = button.getBoundingClientRect()
     origin = { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight }
   }
-  building = render().then(async (url) => {
+  const mine = ++gen
+  building = buildSheet().then((url) => {
     if (!url) return
-    const img = new Image()
-    img.src = url
-    await img.decode().catch(() => {})
-    if (sheetUrl) URL.revokeObjectURL(sheetUrl)
-    sheetUrl = url
-    document.documentElement.style.setProperty('--ink-sheet', `url(${url})`)
-    keepWarm(url)
+    if (mine !== gen) return URL.revokeObjectURL(url)
+    sheets.forEach((u) => URL.revokeObjectURL(u))
+    sheets = [url]
+    used = 0
+    keepWarm(0, url)
+    // the second blot is made later, in an idle moment, never next to a switch
+    const later = () => {
+      if (mine !== gen) return
+      buildSheet().then((u2) => {
+        if (!u2) return
+        if (mine !== gen) return URL.revokeObjectURL(u2)
+        sheets.push(u2)
+        keepWarm(1, u2)
+      })
+    }
+    window.setTimeout(() => ('requestIdleCallback' in window ? window.requestIdleCallback(later, { timeout: 4000 }) : later()), 3000)
   })
   return building
 }
 
-// An off-screen element using the sheet keeps it decoded so the first mask frame never flashes.
-let warm: HTMLDivElement | null = null
-function keepWarm(url: string) {
-  if (!warm) {
-    warm = document.createElement('div')
-    warm.setAttribute('aria-hidden', 'true')
-    warm.style.cssText =
-      'position:fixed;left:-10px;top:-10px;width:4px;height:4px;pointer-events:none;opacity:.01;background-size:100% 100%'
-    document.body.appendChild(warm)
+// Off-screen elements using the sheets keep them decoded so the first mask frame never flashes.
+const warm: HTMLDivElement[] = []
+function keepWarm(i: number, url: string) {
+  if (!warm[i]) {
+    const el = document.createElement('div')
+    el.setAttribute('aria-hidden', 'true')
+    el.style.cssText = 'position:fixed;left:-10px;top:-10px;width:4px;height:4px;pointer-events:none;opacity:.01;background-size:100% 100%'
+    document.body.appendChild(el)
+    warm[i] = el
   }
-  warm.style.backgroundImage = `url(${url})`
+  warm[i].style.backgroundImage = `url(${url})`
 }
 
 type VTDocument = Document & {
@@ -170,9 +193,11 @@ export async function toggleTheme(button?: HTMLElement | null) {
   }
   running = true
   try {
-    if (!sheetUrl) await prepareInk(button)
+    if (!sheets.length) await (building ?? prepareInk(button))
     else await building
-    if (!sheetUrl) throw new Error('no ink sheet')
+    if (!sheets.length) throw new Error('no ink sheet')
+    document.documentElement.style.setProperty('--ink-sheet', `url(${sheets[used % sheets.length]})`)
+    used++
     document.documentElement.classList.add('ink-transition')
     tagStage()
     const vt = doc.startViewTransition(() => flushSync(() => setTheme(next)))
@@ -198,6 +223,5 @@ export async function toggleTheme(button?: HTMLElement | null) {
     document.documentElement.classList.remove('ink-transition')
     untagStage()
     running = false
-    prepareInk(button) // fresh blot shape next time
   }
 }
