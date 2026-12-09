@@ -54,7 +54,7 @@ export default function Exit() {
         .fromTo('.exit__fade', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 1.8, stagger: 0.1 }, 2.0)
 
       if (reduced || SKIP_INTRO) intro.progress(1)
-      else onSceneShown(el, () => intro.play(0), () => intro.pause(0), 0.7)
+      else onSceneShown(el, () => intro.play(), () => intro.pause(0), 0.7)
 
       if (reduced) return
       // scroll: the set drifts up and closer, the figure gets smaller. He is leaving.
