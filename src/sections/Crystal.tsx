@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { onSceneShown } from '@/lib/scene'
 import { reducedMotion } from '@/lib/scroll'
+import { liquidGlass } from '@/lib/liquid'
 
 /**
  * 11 - Crystal. Another film, also on its own clock: fifteen seconds, looping, no scroll.
@@ -9,7 +10,9 @@ import { reducedMotion } from '@/lib/scroll'
  * interest comes from what the glass does to the light passing behind it.
  *
  * How the glass is made (no images, no WebGL):
- *   refraction  backdrop-filter: blur + saturate on the slab and on each crystal's outline
+ *   refraction  liquid glass (lib/liquid.ts): a displacement map bends the backdrop through a
+ *               curved bezel on the slab, the chips and the two lenses; the crystals use a plain
+ *               blur + saturate on their outline
  *   bevel       stacked inset shadows: a bright top edge, a dark bottom edge, an inner glow
  *   facets      plain gradient polygons (clip-path) laid over each crystal, lit from one side
  *   specular    one soft band of light that crosses the slab at each change of line
@@ -29,6 +32,13 @@ export default function Crystal() {
     const el = root.current!
     const reduced = reducedMotion()
     let removeMove = () => {}
+
+    // real refraction on Chromium engines (the plain blurred glass in the stylesheet is the fallback)
+    const glass: (() => void)[] = []
+    const slab = el.querySelector<HTMLElement>('.cry__slab')!
+    glass.push(liquidGlass(slab, { bezel: 58, depth: 64, blur: 6, saturate: 1.55, brightness: 1.05, falloff: 2.0 }))
+    el.querySelectorAll<HTMLElement>('.cry__lens').forEach((lens) => glass.push(liquidGlass(lens, { bezel: 'full', depth: 16, blur: 0, saturate: 1.4, brightness: 1.06, falloff: 2.2 })))
+    el.querySelectorAll<HTMLElement>('.cry__chip').forEach((chip) => glass.push(liquidGlass(chip, { bezel: 12, depth: 9, blur: 2, saturate: 1.5, brightness: 1.08, falloff: 1.8 })))
 
     const ctx = gsap.context(() => {
       // ── ambient: pools of light and floating crystals, each on its own slow orbit ──
@@ -102,6 +112,7 @@ export default function Crystal() {
     }, el)
 
     return () => {
+      glass.forEach((off) => off())
       removeMove()
       ctx.revert()
     }

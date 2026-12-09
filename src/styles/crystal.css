@@ -1,8 +1,10 @@
 /* ───────── 11 Crystal: glass, lit from behind ───────── */
 .cry {
   /* glass recipe, per theme */
-  --glass-fill: linear-gradient(140deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.04) 46%, rgba(255, 255, 255, 0.09));
-  --glass-edge: rgba(255, 255, 255, 0.32);
+  --glass-fill: linear-gradient(140deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 46%, rgba(255, 255, 255, 0.05));
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --rim: linear-gradient(140deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.12) 26%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.14) 74%, rgba(255, 255, 255, 0.7));
+  --sheen: radial-gradient(120% 70% at 16% 0%, rgba(255, 255, 255, 0.2), transparent 58%), radial-gradient(90% 60% at 92% 100%, rgba(255, 255, 255, 0.1), transparent 62%);
   --glass-hi: rgba(255, 255, 255, 0.55);
   --glass-lo: rgba(0, 0, 0, 0.35);
   --glass-drop: rgba(0, 0, 0, 0.5);
@@ -20,8 +22,10 @@
   background: var(--bg);
 }
 :root[data-theme='light'] .cry {
-  --glass-fill: linear-gradient(140deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.2) 46%, rgba(255, 255, 255, 0.38));
-  --glass-edge: rgba(255, 255, 255, 0.95);
+  --glass-fill: linear-gradient(140deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.1) 46%, rgba(255, 255, 255, 0.22));
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --rim: linear-gradient(140deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.25) 26%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.3) 74%, rgba(255, 255, 255, 0.95));
+  --sheen: radial-gradient(120% 70% at 16% 0%, rgba(255, 255, 255, 0.55), transparent 58%), radial-gradient(90% 60% at 92% 100%, rgba(255, 255, 255, 0.3), transparent 62%);
   --glass-hi: rgba(255, 255, 255, 1);
   --glass-lo: rgba(120, 96, 60, 0.22);
   --glass-drop: rgba(110, 86, 50, 0.3);
@@ -93,17 +97,30 @@
   display: inline-block;
   will-change: transform;
 }
-/* lenses: small discs of clear glass that drift across and magnify the light behind them */
+/* lenses: discs of clear liquid glass that drift across and magnify the light behind them */
 .cry__lens {
   position: absolute;
   left: 0;
   border-radius: 50%;
-  border: 1px solid var(--glass-edge);
-  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.12));
-  -webkit-backdrop-filter: blur(5px) saturate(1.9) brightness(1.2);
-  backdrop-filter: blur(5px) saturate(1.9) brightness(1.2);
-  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -8px 16px rgba(255, 255, 255, 0.08);
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.07));
+  -webkit-backdrop-filter: blur(3px) saturate(1.6) brightness(1.1);
+  backdrop-filter: blur(3px) saturate(1.6) brightness(1.1);
+  box-shadow: 0 14px 30px -12px var(--glass-drop), inset 0 0 0 1px var(--glass-edge);
   will-change: transform;
+  pointer-events: none;
+}
+.cry__lens::before,
+.cry__slab::before,
+.cry__chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  background: var(--rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
 }
 .cry__lens--a {
@@ -136,18 +153,32 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   border-radius: clamp(18px, 2.2vw, 34px);
-  border: 1px solid var(--glass-edge);
   background: var(--glass-fill);
-  -webkit-backdrop-filter: blur(18px) saturate(1.7) brightness(1.06);
-  backdrop-filter: blur(18px) saturate(1.7) brightness(1.06);
+  -webkit-backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
+  backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
   box-shadow:
-    inset 0 1px 0 var(--glass-hi),
-    inset 0 -1px 0 var(--glass-lo),
-    inset 1px 0 0 rgba(255, 255, 255, 0.14),
-    inset 0 0 60px rgba(255, 255, 255, 0.06),
-    0 40px 80px -30px var(--glass-drop);
+    0 50px 90px -34px var(--glass-drop),
+    0 6px 16px -6px var(--glass-drop),
+    inset 0 0 0 1px var(--glass-edge),
+    inset 0 -14px 30px -18px rgba(255, 255, 255, 0.2);
   overflow: hidden;
   will-change: transform;
+}
+/* a soft body of light across the glass, brightest where the corner catches it */
+.cry__slab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sheen);
+  pointer-events: none;
+}
+.cry__slab > :not(.cry__glint) {
+  position: relative;
+  z-index: 1;
+}
+.cry__slab > .cry__glint {
+  z-index: 2;
 }
 /* the specular pass */
 .cry__glint {
@@ -188,11 +219,11 @@
   gap: 8px;
 }
 .cry__chip {
+  position: relative;
   padding: 8px 14px 7px;
   border-radius: 999px;
-  border: 1px solid var(--glass-edge);
   background: var(--glass-fill);
-  box-shadow: inset 0 1px 0 var(--glass-hi);
+  box-shadow: 0 8px 18px -10px var(--glass-drop), inset 0 0 0 1px var(--glass-edge);
   color: var(--fg);
   line-height: 1;
 }
