@@ -14,6 +14,9 @@
   position: sticky;
   top: 0;
   height: 100svh;
+  /* dynamic viewport: on a phone the address bar slides away while scrolling, and a fixed small-
+     viewport height left a strip of empty page under the scene */
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg);
   pointer-events: auto;
