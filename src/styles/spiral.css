@@ -296,6 +296,17 @@
     aspect-ratio: 4 / 3.1;
     top: calc(var(--cw) * -0.388);
   }
+  /* No backdrop blur on a phone: in a 3D stack Chrome cuts a blurred card along the line where
+     the neighbouring cards' planes cross it, which showed as a vertical seam through every card
+     (through the "p" of Typography). A tinted fill gives the same frosted read with no seam. */
+  .spi__card.is-near {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background:
+      var(--card-fill) padding-box,
+      linear-gradient(color-mix(in srgb, var(--tint) 46%, transparent), color-mix(in srgb, var(--tint) 46%, transparent)) padding-box,
+      linear-gradient(140deg, var(--edge), transparent 34%, transparent 62%, var(--neon-b)) border-box;
+  }
   /* the big numeral was faded with opacity, which on a phone's GPU left the edge of its box
      visible as a straight line down each card: fade the colour instead */
   .spi__ghost {
