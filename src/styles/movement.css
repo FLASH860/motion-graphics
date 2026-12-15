@@ -10,7 +10,11 @@
 }
 
 .mov__canvas {
-  width: min(100vw, 168svh);
+  --w: min(100vw, 168svh);
+  width: var(--w);
+  /* the watch sits a little right of the frame's centre: nudge the film left to centre it */
+  position: relative;
+  left: calc(var(--w) * -0.022);
   height: auto;
   aspect-ratio: 16 / 9;
   will-change: transform;
@@ -121,7 +125,7 @@
 
 @media (max-width: 760px) {
   .mov__canvas {
-    width: 108vw;
+    --w: 108vw;
     margin-top: -14svh;
   }
   .mov__title {
