@@ -89,7 +89,11 @@ export default function Flow() {
       const loc = { res: u('uRes'), t: u('uT'), shadow: u('uShadow'), mid: u('uMid'), sheen: u('uSheen'), pool: u('uPool') }
       resize = () => {
         // half resolution, capped: silk has no fine detail to lose
-        const scale = Math.min(0.5, 900 / Math.max(1, el.clientWidth))
+        // desktop: half size (the picture is soft). A phone's screen is small and held close, so it gets
+        // close to full size, capped by pixel count, instead of a quarter of the pixels stretched up.
+        const w = Math.max(1, el.clientWidth)
+        const h = Math.max(1, el.clientHeight)
+        const scale = w <= 900 ? Math.max(0.5, Math.min(1, Math.sqrt(200000 / (w * h)))) : Math.min(0.5, 900 / w)
         cv.width = Math.max(2, Math.round(el.clientWidth * scale))
         cv.height = Math.max(2, Math.round(el.clientHeight * scale))
         gl.viewport(0, 0, cv.width, cv.height)

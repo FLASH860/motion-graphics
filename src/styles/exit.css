@@ -153,33 +153,50 @@
 
 @media (max-width: 900px) {
   .exit {
-    --dh: 47svh;
+    --dh: 34svh;
   }
   .exit__door {
-    top: calc(72px + var(--dh) / 2);
+    top: calc(64px + var(--dh) / 2);
   }
   .exit__left,
   .exit__right {
     left: var(--pad);
     right: var(--pad);
     width: auto;
-    gap: 10px;
+    gap: 8px;
   }
   .exit__left {
     bottom: auto;
-    top: calc(72px + var(--dh) + 22px);
+    top: calc(64px + var(--dh) + 18px);
   }
   .exit__line {
-    font-size: 12.5vw;
+    font-size: min(10.5vw, 6.2svh);
+  }
+  .exit__name {
+    font-size: 0.8125rem;
+    line-height: 1.4;
   }
   .exit__right {
-    bottom: 58px;
+    bottom: 44px;
     grid-template-columns: 1fr auto;
     align-items: end;
     justify-items: start;
     text-align: left;
+    gap: 6px 12px;
   }
   .exit__links {
-    font-size: 8.4vw;
+    font-size: min(7vw, 4.4svh);
   }
+  .exit__clock {
+    align-self: end;
   }
+  .exit__home {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
+}
+@media (max-width: 900px) and (max-height: 720px) {
+  .exit {
+    --dh: 27svh;
+  }
+}

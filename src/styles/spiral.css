@@ -287,12 +287,22 @@
 
 @media (max-width: 760px) {
   .spi {
-    --radius: 46vw;
-    --cw: 62vw;
-    --rise: 120px;
+    --radius: 28vw;
+    --cw: 66vw;
+    --rise: 236px;
+  }
+  /* wide, short cards on a phone: tall ones stacked on top of each other round the helix */
+  .spi__card {
+    aspect-ratio: 4 / 3.1;
+    top: calc(var(--cw) * -0.388);
   }
   .spi__title {
-    font-size: 10vw;
+    font-size: 9vw;
+  }
+  /* the stair fades out toward the title and the foot instead of running through them */
+  .spi__stage {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 22%, #000 40%, #000 86%, transparent 98%);
+    mask-image: linear-gradient(to bottom, transparent 22%, #000 40%, #000 86%, transparent 98%);
   }
   .spi__index {
     display: none;

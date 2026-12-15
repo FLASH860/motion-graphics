@@ -110,7 +110,11 @@ export default function Tempo() {
       const u = (n: string) => gl.getUniformLocation(prog, n)
       const loc = { res: u('uRes'), t: u('uT'), kick: u('uKick'), hue: u('uHue'), base: u('uBase'), a: u('uA'), b: u('uB'), c: u('uC'), hot: u('uHot') }
       resize = () => {
-        const scale = Math.min(0.5, 900 / Math.max(1, el.clientWidth))
+        // desktop: half size (the picture is soft). A phone's screen is small and held close, so it gets
+        // close to full size, capped by pixel count, instead of a quarter of the pixels stretched up.
+        const w = Math.max(1, el.clientWidth)
+        const h = Math.max(1, el.clientHeight)
+        const scale = w <= 900 ? Math.max(0.5, Math.min(1, Math.sqrt(200000 / (w * h)))) : Math.min(0.5, 900 / w)
         cv.width = Math.max(2, Math.round(el.clientWidth * scale))
         cv.height = Math.max(2, Math.round(el.clientHeight * scale))
         gl.viewport(0, 0, cv.width, cv.height)
