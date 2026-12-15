@@ -202,10 +202,15 @@
   }
   /* the torso dissolves into the page just under the surname, in both themes (the suit no longer
      runs to the bottom edge, so it must not end in a hard line) */
-  .hero__plane--figure,
-  :root[data-theme='light'] .hero__plane--figure {
+  .hero__plane--figure {
     -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 79%);
     mask-image: linear-gradient(to bottom, #000 50%, transparent 79%);
+  }
+  /* on paper a long fade of a dark suit goes grey and smoky, which read as a glow behind the
+     surname: so in the light theme it finishes sooner and the name sits on clean page */
+  :root[data-theme='light'] .hero__plane--figure {
+    -webkit-mask-image: linear-gradient(to bottom, #000 54%, transparent 71%);
+    mask-image: linear-gradient(to bottom, #000 54%, transparent 71%);
   }
   .hero__meta {
     top: auto;
