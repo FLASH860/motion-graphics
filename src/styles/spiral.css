@@ -296,6 +296,12 @@
     aspect-ratio: 4 / 3.1;
     top: calc(var(--cw) * -0.388);
   }
+  /* the big numeral was faded with opacity, which on a phone's GPU left the edge of its box
+     visible as a straight line down each card: fade the colour instead */
+  .spi__ghost {
+    opacity: 1;
+    color: color-mix(in srgb, var(--fg) 7%, transparent);
+  }
   .spi__title {
     font-size: 9vw;
   }
