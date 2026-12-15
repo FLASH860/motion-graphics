@@ -12,9 +12,6 @@
 .mov__canvas {
   --w: min(100vw, 168svh);
   width: var(--w);
-  /* the watch sits a little right of the frame's centre: nudge the film left to centre it */
-  position: relative;
-  left: calc(var(--w) * -0.05);
   height: auto;
   aspect-ratio: 16 / 9;
   will-change: transform;
@@ -127,6 +124,9 @@
   .mov__canvas {
     --w: 108vw;
     margin-top: -14svh;
+    /* phone only: the watch sits right of the frame's centre, so nudge the film left */
+    position: relative;
+    left: calc(var(--w) * -0.05);
   }
   .mov__title {
     font-size: 13vw;
