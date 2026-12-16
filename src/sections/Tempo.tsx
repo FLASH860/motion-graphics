@@ -56,6 +56,88 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
 }`
 
+/* ── alternative pictures, for comparison ───────────────────────────────────────────────────────
+   Same inputs as the ribbons (time, the beat's kick, the palette), so every one of them kicks and
+   changes colour on the beat. The page always starts on RIBBONS, the original. See the switch below. */
+const HEAD = /* glsl */ `
+precision highp float;
+uniform vec2 uRes; uniform float uT; uniform float uKick; uniform float uHue;
+uniform vec3 uBase; uniform vec3 uA; uniform vec3 uB; uniform vec3 uC; uniform vec3 uHot;
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ float v = 0.0, a = 0.5; for(int i=0;i<4;i++){ v += a*noise(p); p = p*2.03 + 9.7; a *= 0.5; } return v; }
+vec3 ramp(float k){ k = fract(k); return k < 0.5 ? mix(uA, uB, k * 2.0) : mix(uB, uC, (k - 0.5) * 2.0); }
+vec2 beat(vec2 uv){
+  float d = length(uv);
+  float ring = sin(d * 16.0 - (1.0 - uKick) * 14.0) * exp(-abs(d - (1.0 - uKick) * 1.3) * 5.0);
+  return uv + normalize(uv + 1e-4) * ring * 0.06 * uKick;
+}
+vec3 pool(vec3 col, vec2 uv){
+  float p = smoothstep(0.0, 0.9, length(uv * vec2(0.7, 1.3)));
+  return mix(mix(col, uBase, 0.5), col, p);
+}
+`
+// LIQUID: slow domain-warped flow, like coloured ink turning in water
+const FRAG_LIQUID = HEAD + /* glsl */ `
+void main(){
+  vec2 uv = beat((gl_FragCoord.xy - 0.5 * uRes) / uRes.y);
+  float t = uT * 0.05;
+  vec2 p = uv * 1.5;
+  vec2 q = vec2(fbm(p + vec2(0.0, t)), fbm(p + vec2(5.2, 1.3) - t));
+  vec2 r = vec2(fbm(p + 3.0 * q + vec2(1.7, 9.2) + t * 0.6), fbm(p + 3.0 * q + vec2(8.3, 2.8) - t * 0.5));
+  float f = fbm(p + 3.0 * r);
+  vec3 c = ramp(f * 1.15 + uHue + r.x * 0.35);
+  vec3 col = mix(uBase, c, smoothstep(0.30, 0.78, f) * 0.9);
+  // thin bright filaments where the flow folds over itself
+  col += uHot * pow(max(0.0, 1.0 - abs(f - 0.56) * 8.0), 3.0) * (0.10 + 0.35 * uKick);
+  gl_FragColor = vec4(pool(col, uv), 1.0);
+}`
+// SILK: a sheet of satin, folds lit by a moving light, so the highlight slides across it
+const FRAG_SILK = HEAD + /* glsl */ `
+float height(vec2 p, float t){
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    p += vec2(0.34 * sin(p.y * (1.3 + fi * 0.5) + t * (0.8 + fi * 0.3) + fi * 2.0),
+              0.30 * cos(p.x * (1.1 + fi * 0.4) - t * (0.7 + fi * 0.25) + fi));
+  }
+  return sin(p.x * 2.2 + p.y * 1.4) * 0.5 + 0.5 * sin(p.y * 1.7 - p.x * 0.9);
+}
+void main(){
+  vec2 uv = beat((gl_FragCoord.xy - 0.5 * uRes) / uRes.y);
+  float t = uT * 0.18;
+  vec2 e = vec2(0.012, 0.0);
+  float h = height(uv, t);
+  vec3 n = normalize(vec3(height(uv - e.xy, t) - height(uv + e.xy, t), height(uv - e.yx, t) - height(uv + e.yx, t), 0.09));
+  vec3 L = normalize(vec3(sin(uT * 0.11) * 0.9, 0.7, 0.8));
+  float dif = clamp(dot(n, L) * 0.5 + 0.5, 0.0, 1.0);
+  float spec = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 14.0);
+  vec3 body = mix(uBase, ramp(h * 0.5 + 0.5 + uHue), dif * dif);
+  vec3 col = body + uHot * spec * (0.55 + 0.5 * uKick);
+  gl_FragColor = vec4(pool(col, uv), 1.0);
+}`
+// CONTOURS: a topographic map of a slowly breathing landscape, the lines taking the palette
+const FRAG_CONTOURS = HEAD + /* glsl */ `
+void main(){
+  vec2 uv = beat((gl_FragCoord.xy - 0.5 * uRes) / uRes.y);
+  float t = uT * 0.06;
+  float f = fbm(uv * 1.25 + vec2(t, -t * 0.6) + 0.6 * vec2(fbm(uv * 0.9 - t), fbm(uv * 0.9 + 4.0 + t)));
+  float lv = f * 11.0 + uHue * 4.0;
+  float line = 1.0 - smoothstep(0.0, 0.07, abs(fract(lv) - 0.5) - 0.40);
+  float major = 1.0 - smoothstep(0.0, 0.05, abs(fract(lv / 5.0) - 0.5) - 0.46);
+  vec3 wash = mix(uBase, ramp(f * 1.4 + uHue), 0.06 + 0.10 * f + 0.08 * uKick);
+  vec3 col = mix(wash, ramp(f * 1.4 + uHue + 0.2), line * 0.9);
+  col = mix(col, uHot, major * (0.55 + 0.4 * uKick));
+  gl_FragColor = vec4(pool(col, uv), 1.0);
+}`
+const VARIANTS = ['ribbons', 'liquid', 'silk', 'contours'] as const
+type Variant = (typeof VARIANTS)[number]
+const SOURCES: Record<Variant, string> = { ribbons: FRAG, liquid: FRAG_LIQUID, silk: FRAG_SILK, contours: FRAG_CONTOURS }
+const NAMES: Record<Variant, string> = { ribbons: 'Ribbons (current)', liquid: 'Liquid', silk: 'Silk', contours: 'Contours' }
+// The comparison switch: press B on the Tempo screen to cycle (or open with ?bg=liquid, silk, contours).
+// Off for visitors; on while developing, or with ?bgpreview in the address.
+const PREVIEW = import.meta.env.DEV || new URLSearchParams(location.search).has('bgpreview') || new URLSearchParams(location.search).has('bg')
+
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number]
 const RIBBON = {
   dark: { base: hex('#070605'), a: hex('#c9a26b'), b: hex('#a3342c'), c: hex('#2a6680'), hot: hex('#fff1d8') },
@@ -90,6 +172,7 @@ export default function Tempo() {
     const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' })
     let frame = () => {}
     let resize = () => {}
+    let setVariant: (v: Variant) => void = () => {}
     if (gl) {
       const sh = (type: number, src: string) => {
         const s = gl.createShader(type)!
@@ -97,18 +180,41 @@ export default function Tempo() {
         gl.compileShader(s)
         return s
       }
-      const prog = gl.createProgram()!
-      gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }'))
-      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG))
-      gl.bindAttribLocation(prog, 0, 'p')
-      gl.linkProgram(prog)
-      gl.useProgram(prog)
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
       gl.enableVertexAttribArray(0)
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-      const u = (n: string) => gl.getUniformLocation(prog, n)
-      const loc = { res: u('uRes'), t: u('uT'), kick: u('uKick'), hue: u('uHue'), base: u('uBase'), a: u('uA'), b: u('uB'), c: u('uC'), hot: u('uHot') }
+      type Loc = Record<'res' | 't' | 'kick' | 'hue' | 'base' | 'a' | 'b' | 'c' | 'hot', WebGLUniformLocation | null>
+      const build = (frag: string): { prog: WebGLProgram; loc: Loc } | null => {
+        const prog = gl.createProgram()!
+        const vs = sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }')
+        const fs = sh(gl.FRAGMENT_SHADER, frag)
+        if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) return null
+        gl.attachShader(prog, vs)
+        gl.attachShader(prog, fs)
+        gl.bindAttribLocation(prog, 0, 'p')
+        gl.linkProgram(prog)
+        const u = (n: string) => gl.getUniformLocation(prog, n)
+        return { prog, loc: { res: u('uRes'), t: u('uT'), kick: u('uKick'), hue: u('uHue'), base: u('uBase'), a: u('uA'), b: u('uB'), c: u('uC'), hot: u('uHot') } }
+      }
+      const programs = new Map<Variant, { prog: WebGLProgram; loc: Loc }>()
+      const use = (v: Variant) => {
+        let p = programs.get(v)
+        if (!p) {
+          const b = build(SOURCES[v])
+          if (!b) return false
+          programs.set(v, b)
+          p = b
+        }
+        gl.useProgram(p.prog)
+        current = p
+        return true
+      }
+      let current: { prog: WebGLProgram; loc: Loc }
+      use('ribbons')
+      setVariant = (v: Variant) => {
+        if (use(v)) frame()
+      }
       resize = () => {
         // desktop: half size (the picture is soft). A phone's screen is small and held close, so it gets
         // close to full size, capped by pixel count, instead of a quarter of the pixels stretched up.
@@ -121,6 +227,7 @@ export default function Tempo() {
       }
       frame = () => {
         const c = RIBBON[getTheme()]
+        const loc = current.loc
         gl.uniform2f(loc.res, cv.width, cv.height)
         gl.uniform1f(loc.t, state.t)
         gl.uniform1f(loc.kick, state.kick)
@@ -153,6 +260,41 @@ export default function Tempo() {
       frame()
     }
     window.addEventListener('resize', onResize)
+
+    // ── comparison switch (preview only): B cycles the picture, ribbons first, so it is always one
+    // press away from the original ──
+    let variant: Variant = 'ribbons'
+    let offKey = () => {}
+    if (PREVIEW && gl) {
+      const want = new URLSearchParams(location.search).get('bg') as Variant | null
+      if (want && VARIANTS.includes(want)) {
+        variant = want
+        setVariant(variant)
+      }
+      const tag = document.createElement('div')
+      tag.style.cssText =
+        'position:absolute;left:50%;top:76px;transform:translateX(-50%);z-index:5;padding:7px 14px;border-radius:99px;font:500 11px/1 var(--sans,sans-serif);letter-spacing:.18em;text-transform:uppercase;color:#f1ebe0;background:rgba(10,9,8,.62);backdrop-filter:blur(8px);opacity:0;transition:opacity .5s;pointer-events:none'
+      el.appendChild(tag)
+      let hideTag = 0
+      const say = () => {
+        tag.textContent = `Background: ${NAMES[variant]}  ·  press B`
+        tag.style.opacity = '1'
+        window.clearTimeout(hideTag)
+        hideTag = window.setTimeout(() => (tag.style.opacity = '0'), 2200)
+      }
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key.toLowerCase() !== 'b' || e.metaKey || e.ctrlKey || e.altKey || !running) return
+        variant = VARIANTS[(VARIANTS.indexOf(variant) + 1) % VARIANTS.length]
+        setVariant(variant)
+        say()
+      }
+      window.addEventListener('keydown', onKey)
+      offKey = () => {
+        window.removeEventListener('keydown', onKey)
+        window.clearTimeout(hideTag)
+        tag.remove()
+      }
+    }
     const mo = new MutationObserver(() => frame())
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
 
@@ -258,6 +400,7 @@ export default function Tempo() {
       run(false)
       mo.disconnect()
       window.removeEventListener('resize', onResize)
+      offKey()
       ctx.revert()
       gl?.getExtension('WEBGL_lose_context')?.loseContext()
     }
