@@ -91,15 +91,32 @@ const SPIRAL = (() => {
   return pts
 })()
 
-// three gears; between them they have exactly as many teeth as there are dominoes
-const GEARS = [
-  { cx: 600, cy: 500, teeth: 20, r: 180, dir: 1 },
-  { cx: 906, cy: 500, teeth: 14, r: 126, dir: -1 },
-  { cx: 1030, cy: 323, teeth: 10, r: 90, dir: 1 },
-]
+// Three gears; between them they have exactly as many teeth as there are dominoes.
+// For them to mesh, three things have to hold (all three were off before, so teeth ran into teeth):
+//   1. the centres are exactly the sum of the pitch radii apart (teeth on a circle of radius r have
+//      the same pitch, 2*pi*r/teeth = 56.5 px, on every gear);
+//   2. where two gears meet, a tooth of one lands in the middle of a gap of the other (a half-pitch
+//      phase), so each gear's phase is set from the one it meets;
+//   3. neighbours turn opposite ways, at speeds in inverse proportion to their tooth counts.
+const PITCH = (2 * Math.PI * 180) / 20
+const g0 = { cx: 600, cy: 500, teeth: 20, r: 180, dir: 1, phase: 0 } // a tooth points straight at gear 1 (90deg)
+const g1 = { cx: 906, cy: 500, teeth: 14, r: (PITCH * 14) / (2 * Math.PI), dir: -1, phase: 0 } // teeth at k*360/14: a gap faces gear 0 (270deg)
+// gear 2 sits where gear 1 has a gap (the gap between its teeth 1 and 2, at 1.5 teeth round), and a
+// tooth of its own faces back along the line of centres
+const link = (1.5 * 360) / 14 // clockwise from the top, as seen from gear 1
+const d12 = g1.r + (PITCH * 10) / (2 * Math.PI)
+const g2 = {
+  cx: g1.cx + Math.sin((link * Math.PI) / 180) * d12,
+  cy: g1.cy - Math.cos((link * Math.PI) / 180) * d12,
+  teeth: 10,
+  r: (PITCH * 10) / (2 * Math.PI),
+  dir: 1,
+  phase: (((link + 180) % (360 / 10)) + 360 / 10) % (360 / 10),
+}
+const GEARS = [g0, g1, g2]
 const TEETH = GEARS.flatMap((g, gi) =>
   Array.from({ length: g.teeth }, (_, k) => {
-    const a = (k / g.teeth) * 360 + (gi === 1 ? 180 / g.teeth : 0)
+    const a = (k / g.teeth) * 360 + g.phase
     const rad = (a * Math.PI) / 180
     return { gi, a, x: g.cx + Math.sin(rad) * g.r, y: g.cy - Math.cos(rad) * g.r }
   }),
