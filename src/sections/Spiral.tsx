@@ -232,6 +232,9 @@ export default function Spiral() {
       // How far the stair must drift up for the last card, facing the front, to sit centred in the
       // frame. Measured from the real layout, so every browser window height (an address bar, a
       // toolbar) gets a card that is whole and in view, at the same size as ever.
+      // the whole stair starts a little higher (about 8% of the screen) and settles back as it climbs,
+      // so the last card still ends exactly centred
+      const raise = () => window.innerHeight * 0.08
       let lift = 0
       let measuredFor = 0
       const stage = el.querySelector<HTMLElement>('.spi__stage')!
@@ -252,7 +255,7 @@ export default function Spiral() {
       measureFn = measureLift
       measureLift()
       ScrollTrigger.addEventListener('refresh', measureFn)
-      gsap.set(helix, { y: LOW * rise() }) // where the stair rests before the first scroll
+      gsap.set(helix, { y: LOW * rise() - raise() }) // where the stair rests before the first scroll
       gsap.fromTo(
         helix,
         { rotateY: START },
@@ -266,7 +269,7 @@ export default function Spiral() {
             // (TRANSITION svh) before the dwell ends, so the climb has to finish before that: the
             // last card then sits centred, in the clear, while that small rectangle is still to come.
             ...dwellTrigger(el, -(TRANSITION + 15)),
-            onLeaveBack: () => void gsap.set(helix, { y: LOW * rise() }),
+            onLeaveBack: () => void gsap.set(helix, { y: LOW * rise() - raise() }),
             onUpdate: (self) => {
               // the lit card is the one coming round on the right (about 34 degrees off the front),
               // not the one passing through the centre: that one has already had its turn
@@ -280,7 +283,7 @@ export default function Spiral() {
               // is a spiral up and not just a slide to the left)
               const pFront = START / (START + (N - 1) * ANGLE)
               const steps = turn > 0 ? -LOW * (1 - self.progress / pFront) : -turn / ANGLE
-              gsap.set(helix, { y: -steps * rise() - self.progress * lift })
+              gsap.set(helix, { y: -steps * rise() - self.progress * lift - raise() * (1 - self.progress) })
               if (self.progress > 0.97) {
                 // the last card is at the front: nudge the drift until it really is centred in what is
                 // visible (the estimate above can be a little off, and this is the exact case that counts)
@@ -292,7 +295,7 @@ export default function Spiral() {
                   const err = (b.top + b.bottom) / 2 / k - st.top / k - seen / 2
                   if (Math.abs(err) < 2) break
                   lift = Math.max(0, Math.min(seen * 0.25, lift + err))
-                  gsap.set(helix, { y: -steps * rise() - self.progress * lift })
+                  gsap.set(helix, { y: -steps * rise() - self.progress * lift - raise() * (1 - self.progress) })
                 }
               }
               climb = self.progress * (N - 1) * rise()
