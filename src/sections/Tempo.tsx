@@ -121,108 +121,94 @@ void main(){
   col += ramp(0.2) * exp(-abs(pr - 0.62) * 38.0) * (1.0 - disc * 0.0) * 0.55 * smoothstep(-0.2, 0.7, dot(normalize(pc + 1e-4), vec2(0.7, 0.6)));
   gl_FragColor = vec4(pool(col, uv), 1.0);
 }`
-// NANITES: a swarm of tiny machines holding a ring. Each ring turns its own way; the ring swells
-// and ripples like a voice; on the beat the swarm bursts outward and pulls itself back together.
-const FRAG_NANITES = HEAD + /* glsl */ `
-const float TAU = 6.2831853;
-void main(){
-  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
-  float t = uT;
-  float lum = dot(uBase, vec3(0.333));
-  vec3 col = uBase;
-  float r = length(uv);
-  float a = atan(uv.y, uv.x);
-  col += mix(uA, uB, 0.5) * exp(-r * r * 5.0) * (lum > 0.5 ? 0.0 : 0.10 + 0.10 * uKick);
-  // hairline guides, like an interface: a thin ring and a dashed outer ring
-  float guide = exp(-pow((r - 0.62) * 260.0, 2.0)) * 0.35 + exp(-pow((r - 0.20) * 300.0, 2.0)) * 0.5;
-  guide += exp(-pow((r - 0.70) * 260.0, 2.0)) * step(0.5, fract(a * 20.0 / TAU + t * 0.05)) * 0.35;
-  float ink = 0.0;
-  for (int i = 0; i < 6; i++) {
-    float fi = float(i);
-    float R = 0.27 + fi * 0.034;
-    float n = floor(60.0 + fi * 12.0);
-    float dir = mod(fi, 2.0) < 0.5 ? 1.0 : -1.0;
-    float rot = t * (0.05 + 0.012 * fi) * dir;
-    float cell = TAU / n;
-    float idx = floor((a - rot) / cell);
-    for (int j = -1; j <= 1; j++) {
-      float id = idx + float(j);
-      float h = hash(vec2(mod(id, n) * 1.37 + fi * 17.1, fi * 3.3 + 1.0));
-      float th = (id + 0.5) * cell + rot;
-      float voice = 0.5 + 0.5 * sin(th * 5.0 + t * 2.3 + fi * 0.7) * sin(th * 3.0 - t * 1.7);
-      float amp = 0.008 + 0.034 * voice * (0.5 + 0.9 * uKick);
-      float vib = sin(t * 38.0 + h * 40.0) * 0.0025 * (0.5 + uKick * 1.5);
-      float burst = uKick * uKick * (h - 0.25) * 0.24;
-      float rr = R + amp + vib + burst;
-      float tt = th + (h - 0.5) * 0.08 * uKick;
-      vec2 p = vec2(cos(tt), sin(tt)) * rr;
-      float d = length(uv - p);
-      float sz = 0.0042 + h * 0.0024;
-      ink += smoothstep(sz, sz * 0.35, d) + exp(-d * d / (sz * sz * 16.0)) * 0.22;
-    }
-  }
-  // the core: a small steady light that swells with the voice
-  float core = exp(-r * r * 1500.0) * (0.7 + 0.5 * sin(t * 3.1) * sin(t * 1.3) + uKick);
-  vec3 dotCol = lum > 0.5 ? uB * 0.55 : uHot;
-  vec3 glow = lum > 0.5 ? vec3(0.0) : mix(uA, uC, 0.4) * 0.22;
-  col = mix(col, lum > 0.5 ? uC * 0.5 : uA, guide * (lum > 0.5 ? 0.5 : 0.35));
-  col = mix(col + glow * clamp(ink, 0.0, 1.0), dotCol, clamp(ink, 0.0, 1.0));
-  col = mix(col, dotCol, clamp(core, 0.0, 1.0));
-  gl_FragColor = vec4(col, 1.0);
-}`
-// CYBER: night city above, a neon grid rolling toward you below, lit windows, a sweep on the beat
-const FRAG_CYBER = HEAD + /* glsl */ `
+// METAL: liquid gold. A slow flowing surface of polished metal reflecting a studio of soft boxes,
+// so the highlights slide and stretch like molten metal. On the beat the surface heaves.
+const FRAG_METAL = HEAD + /* glsl */ `
+float field(vec2 p, float t){
+  vec2 w = vec2(fbm(p * 1.1 + vec2(t, 0.0)), fbm(p * 1.1 + vec2(5.0, -t)));
+  return fbm(p + 1.1 * w);
+}
 void main(){
   vec2 uv = beat((gl_FragCoord.xy - 0.5 * uRes) / uRes.y);
   float lum = dot(uBase, vec3(0.333));
-  float horizon = -0.08;
-  vec3 ink = lum > 0.5 ? vec3(0.10, 0.09, 0.08) : uBase * 0.5;
-  vec3 col = uBase;
-  // sky: the glow sitting on the skyline
-  col += ramp(0.15 + uHue) * exp(-pow((uv.y - horizon) * 2.6, 2.0)) * (lum > 0.5 ? -0.25 : 0.55);
-  if (uv.y > horizon) {
-    for (int L = 0; L < 3; L++) {
-      float fl = float(L);
-      float sc = 5.0 + fl * 4.5;
-      float x = uv.x * sc + fl * 7.3 + uT * 0.006 * (1.0 + fl);
-      float id = floor(x);
-      float w = fract(x);
-      float hh = (0.05 + 0.26 * hash(vec2(id, fl + 1.0))) * (1.0 - 0.15 * fl);
-      if (uv.y < horizon + hh && w > 0.05 && w < 0.95) {
-        col = mix(ink, uBase, 0.18 * fl);
-        vec2 wc = vec2(w * 6.0, (uv.y - horizon) * sc * 7.0);
-        vec2 wid = floor(wc); vec2 wf = fract(wc);
-        float lit = step(0.70, hash(wid + id * 3.7 + fl * 9.1)) * step(0.2, wf.x) * step(wf.x, 0.8) * step(0.25, wf.y) * step(wf.y, 0.75);
-        lit *= 0.65 + 0.35 * sin(uT * (0.5 + hash(wid) * 2.0) + hash(wid + 1.0) * 30.0);
-        col += ramp(hash(wid + id) * 0.9 + uHue) * lit * (0.95 - 0.22 * fl);
-      }
-    }
-  } else {
-    float y = horizon - uv.y;
-    float z = 0.22 / y;
-    float gx = abs(fract(uv.x * z * 1.7) - 0.5);
-    float gz = abs(fract(z * 0.9 - uT * 0.30) - 0.5);
-    float fade = smoothstep(0.0, 0.20, y);
-    float lx = smoothstep(0.455, 0.5, gx);
-    float lz = smoothstep(0.455, 0.5, gz);
-    vec3 neon = ramp(0.55 + uHue);
-    col = mix(uBase, ink * 0.6, 0.5);
-    col += (lum > 0.5 ? -neon * 0.5 : neon) * (lx * 0.9 + lz * 0.7) * fade * (0.75 + 1.2 * uKick);
-    col += ramp(0.1) * exp(-y * 9.0) * (lum > 0.5 ? -0.12 : 0.40);
-  }
-  // a scan line that rises through the picture on every beat
-  float sweep = 1.0 - uKick;
-  float sy = mix(-0.6, 0.6, sweep);
-  col += (lum > 0.5 ? vec3(-0.12) : uHot * 0.35) * exp(-pow((uv.y - sy) * 26.0, 2.0)) * uKick;
-  // fine scanlines
-  col *= 0.95 + 0.05 * sin(gl_FragCoord.y * 3.14159);
-  gl_FragColor = vec4(pool(col, uv * 0.6), 1.0);
+  float t = uT * 0.045;
+  vec2 p = uv * 1.25;
+  float h = field(p, t);
+  float hx = field(p + vec2(0.012, 0.0), t);
+  float hy = field(p + vec2(0.0, 0.012), t);
+  vec3 n = normalize(vec3((h - hx) * 16.0, (h - hy) * 16.0, 1.0));
+  vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
+  // the studio: a wash of colour with two soft boxes and a rim, all seen in the reflection
+  float k = r.y * 0.9 + r.x * 0.45;
+  float box = pow(max(0.0, sin(k * 6.5 + 1.2 + uHue * 3.0)), 5.0);
+  float box2 = pow(max(0.0, sin(k * 3.1 - r.x * 4.0 + 0.4)), 8.0);
+  float fres = pow(1.0 - n.z, 1.4);
+  vec3 body = mix(uBase * 0.7, ramp(k * 0.35 + h * 0.6 + uHue), 0.62) * (0.30 + 0.70 * smoothstep(-0.7, 0.85, k));
+  vec3 col = body + uHot * (box * 0.50 + box2 * 0.35) * (0.8 + 0.8 * uKick) + ramp(0.15 + uHue) * fres * 0.35;
+  col = lum > 0.5 ? mix(uBase, col * 0.95, 0.85) : col;
+  gl_FragColor = vec4(pool(col, uv), 1.0);
 }`
-const VARIANTS = ['ribbons', 'space', 'nanites', 'cyber'] as const
+// BLACK HOLE: a shadow with a bright thin photon ring, a flattened glowing disc of plasma in
+// differential rotation (fast near the hole, slow at the rim, brighter on the side moving toward
+// you), and the far side of the disc bent up over the hole. The stars behind are pulled around it.
+// On the beat the whole thing flares. (Shaped by eye, not raymarched: it stays cheap.)
+const FRAG_BLACKHOLE = HEAD + /* glsl */ `
+float starfield(vec2 uv, float scale, float seed){
+  vec2 g = uv * scale; vec2 id = floor(g); vec2 f = fract(g) - 0.5;
+  float h = hash(id + seed);
+  vec2 off = (vec2(hash(id + seed + 1.7), hash(id + seed + 3.1)) - 0.5) * 0.6;
+  float d = length(f - off);
+  return step(0.86, h) * exp(-d * d * (300.0 + h * 900.0)) * (0.4 + h);
+}
+void main(){
+  vec2 uv = beat((gl_FragCoord.xy - 0.5 * uRes) / uRes.y);
+  uv += 0.004 * vec2(sin(uT * 0.2), cos(uT * 0.17));
+  float lum = dot(uBase, vec3(0.333));
+  float t = uT * 0.10;
+  float Rs = 0.20;
+  float r = length(uv);
+  float a = atan(uv.y, uv.x);
+  // what is behind the hole, pulled in toward it (so it looks magnified and wrapped round)
+  float k = smoothstep(Rs * 5.0, 0.0, r);
+  vec2 luv = uv * (1.0 - 0.5 * k * k);
+  float starL = starfield(luv + vec2(uT * 0.003, 0.0), 18.0, 1.0) + 0.7 * starfield(luv, 42.0, 7.0);
+  float neb = fbm(luv * 1.6 + t * 0.2) * smoothstep(0.35, 0.9, fbm(luv * 0.8 - 3.0));
+  vec3 d = ramp(0.55 + uHue) * neb * 0.22 + vec3(starL) * (0.6 + 0.2 * sin(uT * 2.0 + a * 40.0));
+  d *= smoothstep(Rs * 0.99, Rs * 1.03, r);
+  // the disc, seen nearly edge-on
+  vec2 q = vec2(uv.x, uv.y / 0.20);
+  float rq = length(q);
+  float aq = atan(q.y, q.x);
+  float rin = Rs * 1.55, rout = Rs * 5.4;
+  float band = smoothstep(rin, rin * 1.10, rq) * (1.0 - smoothstep(rout * 0.5, rout, rq));
+  float spd = 1.0 / pow(rq / Rs, 1.5);
+  // (noise sampled on the circle, so there is no seam where the angle wraps round)
+  float a1 = aq + t * 9.0 * spd;
+  float a2 = aq - t * 6.0 * spd;
+  float tex = 0.6 * fbm(vec2(cos(a1), sin(a1)) * 2.6 + vec2(rq * 26.0, 0.0)) + 0.4 * fbm(vec2(cos(a2 * 2.0), sin(a2 * 2.0)) * 3.5 + vec2(rq * 70.0, 5.0));
+  float dop = 0.5 - 0.5 * cos(aq + 0.25);
+  float tr = smoothstep(rin, rout, rq);
+  vec3 hot = mix(uHot, mix(uA, uB, tr), smoothstep(0.0, 0.40, tr));
+  float front = uv.y < 0.0 ? 1.0 : smoothstep(Rs * 0.98, Rs * 1.04, r);
+  float disc = band * (0.22 + 1.15 * tex) * (0.25 + 1.5 * dop * dop) * exp(-tr * 1.4) * front;
+  d += hot * disc * (1.5 + 0.9 * uKick);
+  // the far side of the disc, bent up over the shadow, and a ring of light all the way round it
+  float ha = a + t * 3.0;
+  float halo = exp(-pow((r - Rs * 1.09) / (Rs * 0.17), 2.0)) * (0.40 + 0.9 * fbm(vec2(cos(ha), sin(ha)) * 2.2 + vec2(r * 28.0, 3.0)));
+  halo *= (0.30 + 1.3 * (0.5 - 0.5 * cos(a + 0.25))) * (0.55 + 0.9 * smoothstep(-0.35, 0.9, uv.y / max(r, 1e-3)));
+  d += mix(uHot, uA, 0.45) * halo * (1.1 + 0.8 * uKick);
+  d += uHot * exp(-pow((r - Rs * 1.012) * 260.0, 2.0)) * (0.7 + 2.0 * uKick) * (0.65 + 0.35 * (0.5 - 0.5 * cos(a + 0.25)));
+  // a soft bloom outside the edge
+  d += ramp(0.1 + uHue) * exp(-(r - Rs) * 3.6) * step(Rs, r) * (0.07 + 0.12 * uKick);
+  d = 1.0 - exp(-d * 1.15); // a film-like roll-off, so the brightest parts stay smooth
+  vec3 col = lum > 0.5 ? clamp(uBase - d * vec3(0.88, 0.84, 0.78), 0.0, 1.0) : uBase * 0.7 + d;
+  gl_FragColor = vec4(col, 1.0);
+}`
+const VARIANTS = ['ribbons', 'space', 'metal', 'blackhole'] as const
 type Variant = (typeof VARIANTS)[number]
-const SOURCES: Record<Variant, string> = { ribbons: FRAG, space: FRAG_SPACE, nanites: FRAG_NANITES, cyber: FRAG_CYBER }
-const NAMES: Record<Variant, string> = { ribbons: 'Ribbons (current)', space: 'Space', nanites: 'Nanites', cyber: 'Cyber' }
-// The comparison switch: press B on the Tempo screen to cycle (or open with ?bg=space, nanites, cyber).
+const SOURCES: Record<Variant, string> = { ribbons: FRAG, space: FRAG_SPACE, metal: FRAG_METAL, blackhole: FRAG_BLACKHOLE }
+const NAMES: Record<Variant, string> = { ribbons: 'Ribbons (current)', space: 'Space', metal: 'Liquid gold', blackhole: 'Black hole' }
+// The comparison switch: press B on the Tempo screen to cycle (or open with ?bg=space, metal, blackhole).
 // Off for visitors; on while developing, or with ?bgpreview in the address.
 const PREVIEW = import.meta.env.DEV || new URLSearchParams(location.search).has('bgpreview') || new URLSearchParams(location.search).has('bg')
 
