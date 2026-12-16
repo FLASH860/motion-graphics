@@ -79,6 +79,7 @@ export default function Spiral() {
     let running = false
     let H = 0
     let dpr = 1
+    let measureFn = () => {}
 
     const focus = (i: number) => {
       if (i === active) return
@@ -227,6 +228,29 @@ export default function Spiral() {
         end: () => `+=${(s.tin + s.dwell + s.tout) * s.unit()}`,
         onToggle: (self) => run(self.isActive),
       })
+      // How far the stair must drift up for the last card, facing the front, to sit centred in the
+      // frame. Measured from the real layout, so every browser window height (an address bar, a
+      // toolbar) gets a card that is whole and in view, at the same size as ever.
+      let lift = 0
+      let measuredFor = 0
+      const stage = el.querySelector<HTMLElement>('.spi__stage')!
+      const measureLift = () => {
+        const keep = { r: gsap.getProperty(helix, 'rotateY') as number, y: gsap.getProperty(helix, 'y') as number }
+        gsap.set(helix, { rotateY: -(N - 1) * ANGLE, y: -(N - 1) * rise() })
+        const b = cards[N - 1].getBoundingClientRect()
+        const st = stage.getBoundingClientRect()
+        // (the scene can be scaled while it opens or closes: work in its own, unscaled units)
+        const k = st.height / stage.offsetHeight || 1
+        const mid = (b.top + b.bottom) / 2 / k - st.top / k
+        measuredFor = stage.clientHeight
+        // centre on what is actually visible: the stage can be a little taller than the window
+        const seen = Math.min(stage.offsetHeight, window.innerHeight)
+        lift = Math.max(0, Math.min(seen * 0.2, mid - seen / 2))
+        gsap.set(helix, { rotateY: keep.r, y: keep.y })
+      }
+      measureFn = measureLift
+      measureLift()
+      ScrollTrigger.addEventListener('refresh', measureFn)
       gsap.fromTo(
         helix,
         { rotateY: START },
@@ -248,8 +272,23 @@ export default function Spiral() {
               // the stair rises with the turn, so a card is level with the centre just as it faces
               // the front, then the whole stair drifts a little higher: a card facing the front is
               // large, and without the drift the last one sat low with its foot cut off
+              if (stage.clientHeight !== measuredFor) measureLift() // the window changed height
               const steps = Math.max(0, -turn / ANGLE)
-              gsap.set(helix, { y: -steps * rise() - self.progress * window.innerHeight * 0.14 })
+              gsap.set(helix, { y: -steps * rise() - self.progress * lift })
+              if (self.progress > 0.97) {
+                // the last card is at the front: nudge the drift until it really is centred in what is
+                // visible (the estimate above can be a little off, and this is the exact case that counts)
+                for (let pass = 0; pass < 4; pass++) {
+                  const b = cards[N - 1].getBoundingClientRect()
+                  const st = stage.getBoundingClientRect()
+                  const k = st.height / stage.offsetHeight || 1
+                  const seen = Math.min(stage.offsetHeight, window.innerHeight)
+                  const err = (b.top + b.bottom) / 2 / k - st.top / k - seen / 2
+                  if (Math.abs(err) < 2) break
+                  lift = Math.max(0, Math.min(seen * 0.25, lift + err))
+                  gsap.set(helix, { y: -steps * rise() - self.progress * lift })
+                }
+              }
               climb = self.progress * (N - 1) * rise()
               if (reduced) draw()
             },
@@ -261,6 +300,7 @@ export default function Spiral() {
     return () => {
       run(false)
       mo.disconnect()
+      ScrollTrigger.removeEventListener('refresh', measureFn)
       window.removeEventListener('resize', onResize)
       ctx.revert()
     }
