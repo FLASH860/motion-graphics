@@ -121,33 +121,6 @@ void main(){
   col += ramp(0.2) * exp(-abs(pr - 0.62) * 38.0) * (1.0 - disc * 0.0) * 0.55 * smoothstep(-0.2, 0.7, dot(normalize(pc + 1e-4), vec2(0.7, 0.6)));
   gl_FragColor = vec4(pool(col, uv), 1.0);
 }`
-// METAL: liquid gold. A slow flowing surface of polished metal reflecting a studio of soft boxes,
-// so the highlights slide and stretch like molten metal. On the beat the surface heaves.
-const FRAG_METAL = HEAD + /* glsl */ `
-float field(vec2 p, float t){
-  vec2 w = vec2(fbm(p * 1.1 + vec2(t, 0.0)), fbm(p * 1.1 + vec2(5.0, -t)));
-  return fbm(p + 1.1 * w);
-}
-void main(){
-  vec2 uv = beat((gl_FragCoord.xy - 0.5 * uRes) / uRes.y);
-  float lum = dot(uBase, vec3(0.333));
-  float t = uT * 0.045;
-  vec2 p = uv * 1.25;
-  float h = field(p, t);
-  float hx = field(p + vec2(0.012, 0.0), t);
-  float hy = field(p + vec2(0.0, 0.012), t);
-  vec3 n = normalize(vec3((h - hx) * 16.0, (h - hy) * 16.0, 1.0));
-  vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
-  // the studio: a wash of colour with two soft boxes and a rim, all seen in the reflection
-  float k = r.y * 0.9 + r.x * 0.45;
-  float box = pow(max(0.0, sin(k * 6.5 + 1.2 + uHue * 3.0)), 5.0);
-  float box2 = pow(max(0.0, sin(k * 3.1 - r.x * 4.0 + 0.4)), 8.0);
-  float fres = pow(1.0 - n.z, 1.4);
-  vec3 body = mix(uBase * 0.7, ramp(k * 0.35 + h * 0.6 + uHue), 0.62) * (0.30 + 0.70 * smoothstep(-0.7, 0.85, k));
-  vec3 col = body + uHot * (box * 0.50 + box2 * 0.35) * (0.8 + 0.8 * uKick) + ramp(0.15 + uHue) * fres * 0.35;
-  col = lum > 0.5 ? mix(uBase, col * 0.95, 0.85) : col;
-  gl_FragColor = vec4(pool(col, uv), 1.0);
-}`
 // BLACK HOLE: a shadow with a bright thin photon ring, a flattened glowing disc of plasma in
 // differential rotation (fast near the hole, slow at the rim, brighter on the side moving toward
 // you), and the far side of the disc bent up over the hole. The stars behind are pulled around it.
@@ -211,11 +184,11 @@ void main(){
   vec3 col = lum > 0.5 ? clamp(uBase - d * vec3(0.88, 0.84, 0.78), 0.0, 1.0) : uBase * 0.7 + d;
   gl_FragColor = vec4(col, 1.0);
 }`
-const VARIANTS = ['ribbons', 'space', 'metal', 'blackhole'] as const
+const VARIANTS = ['ribbons', 'space', 'blackhole'] as const
 type Variant = (typeof VARIANTS)[number]
-const SOURCES: Record<Variant, string> = { ribbons: FRAG, space: FRAG_SPACE, metal: FRAG_METAL, blackhole: FRAG_BLACKHOLE }
-const NAMES: Record<Variant, string> = { ribbons: 'Ribbons (current)', space: 'Space', metal: 'Liquid gold', blackhole: 'Black hole' }
-// The comparison switch: press B on the Tempo screen to cycle (or open with ?bg=space, metal, blackhole).
+const SOURCES: Record<Variant, string> = { ribbons: FRAG, space: FRAG_SPACE, blackhole: FRAG_BLACKHOLE }
+const NAMES: Record<Variant, string> = { ribbons: 'Ribbons (current)', space: 'Space', blackhole: 'Black hole' }
+// The comparison switch: press B on the Tempo screen to cycle (or open with ?bg=space, blackhole).
 // Off for visitors; on while developing, or with ?bgpreview in the address.
 const PREVIEW = import.meta.env.DEV || new URLSearchParams(location.search).has('bgpreview') || new URLSearchParams(location.search).has('bg')
 
