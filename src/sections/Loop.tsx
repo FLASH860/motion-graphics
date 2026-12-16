@@ -410,24 +410,27 @@ export default function Loop() {
       // The teeth hold perfectly still while the gear is drawn around them (rim, hub, spokes). Then it
       // starts to turn from rest, eases back down to a full stop for half a second, and only then
       // winds up to full speed and carries on into the collapse below.
-      turn(31.7 + S, 60, 1.0, 'sine.inOut') // a slow, soft turn: about a third of the speed it had
-      turn(33.2 + S, 900, 1.0, 'power3.in')
+      // a longer first turn: it winds up, runs a little quick for a second or two, then eases all the
+      // way down to a stop; half a second of stillness; then the wind-up to full speed
+      turn(31.7 + S, 130, 1.8, 'power1.inOut')
+      turn(34.0 + S, 900, 1.0, 'power3.in')
+      const S2 = S + 0.8 // the rest of the film moves back to make room for the longer turn
 
       /* 10 ── AGAIN ───────────────────────────────────────────── 32.6 → 36.4 */
-      tl.call(setChapter, [9], 32.7 + S)
+      tl.call(setChapter, [9], 32.7 + S2)
       // the machine is swallowed by its own axle
-      tl.to(gears, { x: (i: number) => GEARS[0].cx - GEARS[i].cx, y: (i: number) => GEARS[0].cy - GEARS[i].cy, scale: 0, duration: 0.55, ease: 'power3.in' }, 33.65 + S)
-        .to(dot, { scaleX: 1.7, scaleY: 1.7, duration: 0.14, ease: 'power2.out' }, 34.15 + S)
-        .to(dot, { scaleX: 1, scaleY: 1, duration: 0.5, ease: 'elastic.out(1, 0.4)' }, 34.29 + S)
+      tl.to(gears, { x: (i: number) => GEARS[0].cx - GEARS[i].cx, y: (i: number) => GEARS[0].cy - GEARS[i].cy, scale: 0, duration: 0.55, ease: 'power3.in' }, 33.65 + S2)
+        .to(dot, { scaleX: 1.7, scaleY: 1.7, duration: 0.14, ease: 'power2.out' }, 34.15 + S2)
+        .to(dot, { scaleX: 1, scaleY: 1, duration: 0.5, ease: 'elastic.out(1, 0.4)' }, 34.29 + S2)
         // one hop; the staircase draws itself underneath just in time
-        .to(dot, { scaleX: 1.25, scaleY: 0.75, duration: 0.2, ease: 'power2.in' }, 34.75 + S)
-        .to(dot, { x: L0.x, duration: 0.8, ease: 'none' }, 34.95 + S)
-        .to(dot, { y: 250, scaleX: 0.9, scaleY: 1.14, duration: 0.38, ease: 'power2.out' }, 34.95 + S)
-        .to(dot, { y: L0.y, scaleX: 0.88, scaleY: 1.16, duration: 0.42, ease: 'power2.in' }, 35.33 + S)
-        .set(m, { autoAlpha: 1 }, 34.9 + S)
-        .to(m, { drawSVG: '0% 100%', duration: 0.8, ease: 'power3.out' }, 34.95 + S)
-      impact(35.75 + S, L0.y, 0.4)
-      tl.set({}, {}, 36.4 + S)
+        .to(dot, { scaleX: 1.25, scaleY: 0.75, duration: 0.2, ease: 'power2.in' }, 34.75 + S2)
+        .to(dot, { x: L0.x, duration: 0.8, ease: 'none' }, 34.95 + S2)
+        .to(dot, { y: 250, scaleX: 0.9, scaleY: 1.14, duration: 0.38, ease: 'power2.out' }, 34.95 + S2)
+        .to(dot, { y: L0.y, scaleX: 0.88, scaleY: 1.16, duration: 0.42, ease: 'power2.in' }, 35.33 + S2)
+        .set(m, { autoAlpha: 1 }, 34.9 + S2)
+        .to(m, { drawSVG: '0% 100%', duration: 0.8, ease: 'power3.out' }, 34.95 + S2)
+      impact(35.75 + S2, L0.y, 0.4)
+      tl.set({}, {}, 36.4 + S2)
 
       applyCam()
       if (reduced) {
