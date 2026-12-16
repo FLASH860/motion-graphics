@@ -52,7 +52,7 @@ export default function Passage() {
       for (const r of ribs) {
         const dz = r.d - cam
         // fade in out of the distance, fade out just before the rib crosses the lens
-        const o = Math.round((1 - ramp(dz, 1300, 2700)) * ramp(dz, -900, -500) * 100) / 100
+        const o = Math.round((1 - ramp(dz, 1300, 2700)) * ramp(dz, -520, -120) * 100) / 100
         if (o !== r.o) {
           r.o = o
           r.node.style.opacity = String(o)
@@ -66,11 +66,10 @@ export default function Passage() {
         const far = 1 - ramp(dz, 900, 1750) // 1 in focus → 0 far away
         const passing = l.last ? 1 : ramp(dz, -40, 430)
         const o = Math.round((0.28 + 0.72 * far) * (1 - ramp(dz, 2500, 3300)) * passing * 100) / 100
-        const b = Math.round((1 - far) * 7 * 2) / 2
+        const b = Math.round((1 - far) * 7 * 4) / 4
         if (o !== l.o) {
           l.o = o
           l.node.style.opacity = String(o)
-          l.node.style.visibility = o === 0 ? 'hidden' : 'inherit'
         }
         if (b !== l.b) {
           l.b = b
@@ -85,6 +84,16 @@ export default function Passage() {
       light.style.transform = `scale(${(0.55 + 0.75 * clamp01(cam / CAM_END)).toFixed(3)})`
     }
 
+    let target = -APPROACH
+    let cur = -APPROACH
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const glide = (_t: number, dt: number) => {
+      if (cur === target) return
+      cur = reduce ? target : cur + (target - cur) * (1 - Math.exp(-Math.min(dt, 64) / 1000 * 9))
+      if (Math.abs(target - cur) < 0.15) cur = target
+      render(cur)
+    }
+    gsap.ticker.add(glide)
     render(-APPROACH)
     const st = ScrollTrigger.create({
       trigger: s.track,
@@ -99,10 +108,23 @@ export default function Passage() {
           p < split
             ? -APPROACH + APPROACH * gsap.parseEase('power1.out')(p / split)
             : CAM_END * gsap.parseEase('sine.inOut')((p - split) / (1 - split))
-        render(cam)
+        target = cam
+      },
+      onRefresh: (self) => {
+        // after a resize or a jump, settle straight onto the right spot
+        const split = s.tin / (s.tin + s.dwell)
+        const p = self.progress
+        target = cur =
+          p < split
+            ? -APPROACH + APPROACH * gsap.parseEase('power1.out')(p / split)
+            : CAM_END * gsap.parseEase('sine.inOut')((p - split) / (1 - split))
+        render(cur)
       },
     })
-    return () => st.kill()
+    return () => {
+      gsap.ticker.remove(glide)
+      st.kill()
+    }
   }, [])
 
   return (

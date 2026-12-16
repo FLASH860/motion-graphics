@@ -52,6 +52,7 @@
   inset: 0;
   border: 1px solid var(--fg);
   opacity: 0;
+  backface-visibility: hidden;
   /* thin, so far ribs read as a fine engraving rather than a grid */
   border-color: color-mix(in srgb, var(--fg) 26%, transparent);
   pointer-events: none;
@@ -69,7 +70,8 @@
   font-size: clamp(3.4rem, 10.5vw, 13rem);
   transform: translate(calc(var(--x) * var(--k) * 1vw), calc(var(--y) * 1svh));
   opacity: 0;
-  will-change: opacity, filter;
+  will-change: opacity;
+  backface-visibility: hidden;
 }
 .pass__line--left {
   text-align: left;
