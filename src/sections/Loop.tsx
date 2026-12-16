@@ -410,8 +410,8 @@ export default function Loop() {
       // The teeth hold perfectly still while the gear is drawn around them (rim, hub, spokes). Then it
       // starts to turn from rest, eases back down to a full stop for half a second, and only then
       // winds up to full speed and carries on into the collapse below.
-      turn(31.8 + S, 100, 0.7, 'power2.inOut')
-      turn(33.0 + S, 900, 1.2, 'power3.in')
+      turn(31.7 + S, 60, 1.0, 'sine.inOut') // a slow, soft turn: about a third of the speed it had
+      turn(33.2 + S, 900, 1.0, 'power3.in')
 
       /* 10 ── AGAIN ───────────────────────────────────────────── 32.6 → 36.4 */
       tl.call(setChapter, [9], 32.7 + S)
