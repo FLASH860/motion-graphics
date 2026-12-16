@@ -234,7 +234,9 @@ export default function Spiral() {
           y: () => -(N - 1) * rise(),
           ease: 'none',
           scrollTrigger: {
-            ...dwellTrigger(el),
+            // the climb finishes with a fifth of the dwell to spare, so the last card sits centred
+            // and readable before the next screen starts to open over it
+            ...dwellTrigger(el, -0.2 * sceneOf(el).dwell),
             onUpdate: (self) => {
               focus(Math.round(self.progress * (N - 1)))
               climb = self.progress * (N - 1) * rise()
