@@ -401,19 +401,19 @@ export default function Loop() {
         // The teeth are already exactly where the dominoes are (same place, same angle, same length),
         // so swapping them is invisible. The rest of each gear then draws itself in, in order: the
         // rim first, then the hub, then the spokes from the centre out. Nothing pops, nothing scales.
-        .fromTo(rings, { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: 0.9, ease: 'power2.inOut', stagger: 0.12 }, 30.5 + S)
-        .to(hubs, { drawSVG: '0% 100%', duration: 0.8, ease: 'power2.inOut', stagger: 0.12 }, 30.95 + S)
-        .to(spokes, { drawSVG: '0% 100%', duration: 0.8, ease: 'power2.out', stagger: 0.03 }, 31.25 + S)
+        .fromTo(rings, { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: 0.95, ease: 'power2.inOut', stagger: 0.12 }, 30.5 + S)
+        .to(hubs, { drawSVG: '0% 100%', duration: 0.8, ease: 'power2.inOut', stagger: 0.12 }, 30.9 + S)
+        .to(spokes, { drawSVG: '0% 100%', duration: 0.75, ease: 'power2.out', stagger: 0.03 }, 31.2 + S)
       // …and turn. Speeds follow the tooth counts, so they mesh.
       const turn = (t: number, deg: number, d: number, ease: string) =>
         gears.forEach((g, i) => tl.to(g, { rotation: `+=${(deg * GEARS[i].dir * GEARS[0].teeth) / GEARS[i].teeth}`, duration: d, ease }, t))
-      // The turn starts on the very frame the teeth are swapped in, from a standstill and easing in,
-      // so the teeth never sit still and then lurch: the machine just begins to move as it is drawn.
-      turn(30.5 + S, 150, 2.2, 'power2.inOut')
+      // The teeth hold perfectly still while the gear is drawn around them (rim, hub, spokes). Only
+      // then does it start to turn: from rest, with no first move at all, accelerating all the way
+      // into the spin-up below as one single motion (no stop between a slow turn and a fast one).
+      turn(31.8 + S, 1200, 2.4, 'power3.in')
 
       /* 10 ── AGAIN ───────────────────────────────────────────── 32.6 → 36.4 */
       tl.call(setChapter, [9], 32.7 + S)
-      turn(32.7 + S, 900, 1.5, 'power3.in')
       // the machine is swallowed by its own axle
       tl.to(gears, { x: (i: number) => GEARS[0].cx - GEARS[i].cx, y: (i: number) => GEARS[0].cy - GEARS[i].cy, scale: 0, duration: 0.55, ease: 'power3.in' }, 33.65 + S)
         .to(dot, { scaleX: 1.7, scaleY: 1.7, duration: 0.14, ease: 'power2.out' }, 34.15 + S)
