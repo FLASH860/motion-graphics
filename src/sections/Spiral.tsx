@@ -231,7 +231,9 @@ export default function Spiral() {
         { rotateY: 34, y: 0 },
         {
           rotateY: 34 - (N - 1) * ANGLE,
-          y: () => -(N - 1) * rise(),
+          // the stair also drifts a little further up as it climbs (about 12% of the screen by the
+          // last card), so Curiosity ends centred in the frame and not with its foot cut off
+          y: () => -(N - 1) * rise() - window.innerHeight * 0.12,
           ease: 'none',
           scrollTrigger: {
             // The next screen's rectangle starts opening in the middle of this one a full transition
