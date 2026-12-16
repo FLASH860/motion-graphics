@@ -29,6 +29,7 @@ const CARDS = [
   { name: 'Curiosity', text: 'Take it apart. Understand it. Put it back better.' },
 ]
 const ANGLE = 52 // degrees between neighbouring cards
+const START = 34 // the helix starts turned this far, so the first card is seen three-quarter on
 const N = CARDS.length
 
 /* ── the cable trunk ── */
@@ -228,12 +229,11 @@ export default function Spiral() {
       })
       gsap.fromTo(
         helix,
-        { rotateY: 34, y: 0 },
+        { rotateY: START },
         {
-          rotateY: 34 - (N - 1) * ANGLE,
-          // the stair also drifts a little further up as it climbs (about 12% of the screen by the
-          // last card), so Curiosity ends centred in the frame and not with its foot cut off
-          y: () => -(N - 1) * rise() - window.innerHeight * 0.12,
+          // each card swings through the centre (angle 0) a little after its turn: the last one has to
+          // be turned all the way to the front too, which is why the turn runs 34 degrees past it
+          rotateY: -(N - 1) * ANGLE,
           ease: 'none',
           scrollTrigger: {
             // The next screen's rectangle starts opening in the middle of this one a full transition
@@ -241,7 +241,14 @@ export default function Spiral() {
             // last card then sits centred, in the clear, while that small rectangle is still to come.
             ...dwellTrigger(el, -(TRANSITION + 15)),
             onUpdate: (self) => {
-              focus(Math.round(self.progress * (N - 1)))
+              // the card nearest the front is the active one
+              const turn = START + (-(N - 1) * ANGLE - START) * self.progress
+              focus(Math.max(0, Math.min(N - 1, Math.round(-turn / ANGLE))))
+              // the stair rises with the turn, so a card is level with the centre just as it faces
+              // the front, then the whole stair drifts a little higher: a card facing the front is
+              // large, and without the drift the last one sat low with its foot cut off
+              const steps = Math.max(0, -turn / ANGLE)
+              gsap.set(helix, { y: -steps * rise() - self.progress * window.innerHeight * 0.14 })
               climb = self.progress * (N - 1) * rise()
               if (reduced) draw()
             },
