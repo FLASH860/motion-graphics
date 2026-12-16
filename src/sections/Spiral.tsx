@@ -273,7 +273,10 @@ export default function Spiral() {
               // the front, then the whole stair drifts a little higher: a card facing the front is
               // large, and without the drift the last one sat low with its foot cut off
               if (stage.clientHeight !== measuredFor) measureLift() // the window changed height
-              const steps = Math.max(0, -turn / ANGLE)
+              // (the very first card starts a touch low and climbs while it swings round, so the start
+              // is a spiral up and not just a slide to the left)
+              const pFront = START / (START + (N - 1) * ANGLE)
+              const steps = turn > 0 ? -0.25 * (1 - self.progress / pFront) : -turn / ANGLE
               gsap.set(helix, { y: -steps * rise() - self.progress * lift })
               if (self.progress > 0.97) {
                 // the last card is at the front: nudge the drift until it really is centred in what is
