@@ -241,9 +241,10 @@ export default function Spiral() {
             // last card then sits centred, in the clear, while that small rectangle is still to come.
             ...dwellTrigger(el, -(TRANSITION + 15)),
             onUpdate: (self) => {
-              // the card nearest the front is the active one
+              // the lit card is the one coming round on the right (about 34 degrees off the front),
+              // not the one passing through the centre: that one has already had its turn
               const turn = START + (-(N - 1) * ANGLE - START) * self.progress
-              focus(Math.max(0, Math.min(N - 1, Math.round(-turn / ANGLE))))
+              focus(Math.max(0, Math.min(N - 1, Math.round((START - turn) / ANGLE))))
               // the stair rises with the turn, so a card is level with the centre just as it faces
               // the front, then the whole stair drifts a little higher: a card facing the front is
               // large, and without the drift the last one sat low with its foot cut off
