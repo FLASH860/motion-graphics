@@ -54,9 +54,11 @@ const WAVE = (() => {
 const RIDE = WAVE_L * 3 // the dot rides three full waves
 const C = { x: P.x + RIDE, y: P.y + 260 } // centre of the hoop / planet / eye
 const HOOP = 200
+// the dot rolls on the inside of the hoop: its edge rests on the 3px line, like it does on the stairs
+const INSIDE = HOOP - R - 1.5
 const circle = (cx: number, cy: number, r: number) => `M${cx} ${cy + r} A${r} ${r} 0 1 1 ${cx} ${cy - r} A${r} ${r} 0 1 1 ${cx} ${cy + r}`
 const RING = circle(C.x, C.y, HOOP)
-const ORBIT = circle(C.x, C.y, HOOP - R) + ' ' + circle(C.x, C.y, HOOP - R).replace('M', 'L') // twice round, rolling inside the hoop
+const ORBIT = circle(C.x, C.y, INSIDE) + ' ' + circle(C.x, C.y, INSIDE).replace('M', 'L') // twice round, rolling inside the hoop
 const LID_SHUT = `M${C.x - 330} ${C.y} Q${C.x} ${C.y} ${C.x + 330} ${C.y} Q${C.x} ${C.y} ${C.x - 330} ${C.y}`
 const LID_OPEN = `M${C.x - 330} ${C.y} Q${C.x} ${C.y - 270} ${C.x + 330} ${C.y} Q${C.x} ${C.y + 270} ${C.x - 330} ${C.y}`
 const SCRIBBLE =
@@ -281,8 +283,8 @@ export default function Loop() {
         .to(cam, { x: C.x, y: C.y, z: 1.35, duration: 2.0 }, 7.0 + S)
         // a hop, a hang, then down through the top of the hoop
         .to(dot, { x: C.x, y: P.y - R - 110, scaleX: 0.9, scaleY: 1.12, duration: 0.5, ease: 'power2.out' }, 7.0 + S)
-        .to(dot, { y: C.y + HOOP - R * 2, scaleX: 0.86, scaleY: 1.2, duration: 0.8, ease: 'power2.in' }, 7.55 + S)
-      impact(8.35 + S, C.y + HOOP - R * 2, 0.45)
+        .to(dot, { y: C.y + INSIDE, scaleX: 0.86, scaleY: 1.2, duration: 0.8, ease: 'power2.in' }, 7.55 + S)
+      impact(8.35 + S, C.y + INSIDE, 0.45)
       tl.fromTo(planet, { scale: 0, scaleY: 0 }, { scale: 1, scaleY: 1, duration: 0.9, ease: 'back.out(1.7)' }, 8.45 + S)
         .to(dot, { motionPath: { path: ORBIT }, duration: 2.7, ease: 'power2.inOut' }, 8.9 + S)
 
