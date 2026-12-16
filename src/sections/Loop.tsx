@@ -147,6 +147,8 @@ export default function Loop() {
     const dominoes = qa('.lp__domino')
     const gears = qa('.lp__gear')
     const rings = qa('.lp__gear-ring')
+    const hubs = qa('.lp__hub')
+    const spokes = qa('.lp__spoke')
     const ripples = qa('.lp__ripple')
     const chapter = q<HTMLElement>('.lp__chapter span')
     const count = q<HTMLElement>('.lp__chapter b')
@@ -194,6 +196,8 @@ export default function Loop() {
         .set(cells, { x: 800, y: 450, scale: 0, rotation: 0, autoAlpha: 1 }, 0)
         .set(dominoes, { x: (i: number) => SPIRAL[i].x, y: (i: number) => SPIRAL[i].y, rotation: (i: number) => SPIRAL[i].deg, scaleX: 1, scaleY: 0, autoAlpha: 1 }, 0)
         .set(gears, { autoAlpha: 0, rotation: 0, scale: 1, x: 0, y: 0 }, 0)
+        .set(hubs, { drawSVG: '0% 0%' }, 0)
+        .set(spokes, { drawSVG: '50% 50%' }, 0)
         .call(setChapter, [0], 0)
 
       // squash on landing, then spring back (scaling about the centre, so y drops to keep the base planted)
@@ -394,9 +398,12 @@ export default function Loop() {
         // the real gears take over from the dominoes on the same frame
         .set(gears, { autoAlpha: 1 }, 30.5 + S)
         .set(dominoes, { autoAlpha: 0 }, 30.52 + S)
-        .fromTo(rings, { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: 0.5, ease: 'power2.out', stagger: 0.08 }, 30.5 + S)
-        // lock…
-        .fromTo(gears, { scale: 1.06 }, { scale: 1, duration: 0.35, ease: 'back.out(3)' }, 30.55 + S)
+        // The teeth are already exactly where the dominoes are (same place, same angle, same length),
+        // so swapping them is invisible. The rest of each gear then draws itself in, in order: the
+        // rim first, then the hub, then the spokes from the centre out. Nothing pops, nothing scales.
+        .fromTo(rings, { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: 0.9, ease: 'power2.inOut', stagger: 0.12 }, 30.5 + S)
+        .to(hubs, { drawSVG: '0% 100%', duration: 0.8, ease: 'power2.inOut', stagger: 0.12 }, 30.95 + S)
+        .to(spokes, { drawSVG: '0% 100%', duration: 0.8, ease: 'power2.out', stagger: 0.03 }, 31.25 + S)
       // …and turn. Speeds follow the tooth counts, so they mesh.
       const turn = (t: number, deg: number, d: number, ease: string) =>
         gears.forEach((g, i) => tl.to(g, { rotation: `+=${(deg * GEARS[i].dir * GEARS[0].teeth) / GEARS[i].teeth}`, duration: d, ease }, t))
@@ -463,9 +470,9 @@ export default function Loop() {
           {GEARS.map((g, gi) => (
             <g className="lp__gear" key={gi}>
               <circle className="lp__gear-ring lp__stroke" cx={g.cx} cy={g.cy} r={g.r - 46 * TOOTH * 0.5} />
-              <circle className="lp__stroke lp__stroke--thin" cx={g.cx} cy={g.cy} r={g.r * 0.34} />
+              <circle className="lp__hub lp__stroke lp__stroke--thin" cx={g.cx} cy={g.cy} r={g.r * 0.34} />
               {[0, 60, 120].map((a) => (
-                <path className="lp__stroke lp__stroke--thin" key={a} d={`M${g.cx - g.r * 0.72} ${g.cy} H${g.cx + g.r * 0.72}`} transform={`rotate(${a} ${g.cx} ${g.cy})`} />
+                <path className="lp__spoke lp__stroke lp__stroke--thin" key={a} d={`M${g.cx - g.r * 0.72} ${g.cy} H${g.cx + g.r * 0.72}`} transform={`rotate(${a} ${g.cx} ${g.cy})`} />
               ))}
               {TEETH.filter((t) => t.gi === gi).map((t, k) => (
                 <rect className="lp__fill" key={k} x={-5} y={-23 * TOOTH} width={10} height={46 * TOOTH} rx={2} transform={`translate(${t.x} ${t.y}) rotate(${t.a})`} />
