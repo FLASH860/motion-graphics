@@ -240,16 +240,28 @@ export default function Spiral() {
       const stage = el.querySelector<HTMLElement>('.spi__stage')!
       const measureLift = () => {
         const keep = { r: gsap.getProperty(helix, 'rotateY') as number, y: gsap.getProperty(helix, 'y') as number }
-        gsap.set(helix, { rotateY: -(N - 1) * ANGLE, y: -(N - 1) * rise() })
-        const b = cards[N - 1].getBoundingClientRect()
-        const st = stage.getBoundingClientRect()
-        // (the scene can be scaled while it opens or closes: work in its own, unscaled units)
-        const k = st.height / stage.offsetHeight || 1
-        const mid = (b.top + b.bottom) / 2 / k - st.top / k
-        measuredFor = stage.clientHeight
-        // centre on what is actually visible: the stage can be a little taller than the window
         const seen = Math.min(stage.offsetHeight, window.innerHeight)
-        lift = Math.max(0, Math.min(seen * 0.2, mid - seen / 2))
+        // (the scene can be scaled while it opens or closes: work in its own, unscaled units)
+        const err = () => {
+          const b = cards[N - 1].getBoundingClientRect()
+          const st = stage.getBoundingClientRect()
+          const k = st.height / stage.offsetHeight || 1
+          return (b.top + b.bottom) / 2 / k - st.top / k - seen / 2
+        }
+        // Put the stair where it ends (last card facing the front) and find, once, the lift that
+        // centres that card in what is visible. A card at the front is nearer the lens, so a move of
+        // the stair shifts it by a little more than the move itself: a few passes settle it exactly.
+        // Done here, on refresh, and never while scrolling: nudging it live made the end tremble.
+        let l = 0
+        gsap.set(helix, { rotateY: -(N - 1) * ANGLE, y: -(N - 1) * rise() })
+        for (let pass = 0; pass < 6; pass++) {
+          const e = err()
+          if (Math.abs(e) < 0.5) break
+          l = Math.max(0, Math.min(seen * 0.25, l + e))
+          gsap.set(helix, { y: -(N - 1) * rise() - l })
+        }
+        lift = l
+        measuredFor = stage.clientHeight
         gsap.set(helix, { rotateY: keep.r, y: keep.y })
       }
       measureFn = measureLift
@@ -284,20 +296,6 @@ export default function Spiral() {
               const pFront = START / (START + (N - 1) * ANGLE)
               const steps = turn > 0 ? -LOW * (1 - self.progress / pFront) : -turn / ANGLE
               gsap.set(helix, { y: -steps * rise() - self.progress * lift - raise() * (1 - self.progress) })
-              if (self.progress > 0.97) {
-                // the last card is at the front: nudge the drift until it really is centred in what is
-                // visible (the estimate above can be a little off, and this is the exact case that counts)
-                for (let pass = 0; pass < 4; pass++) {
-                  const b = cards[N - 1].getBoundingClientRect()
-                  const st = stage.getBoundingClientRect()
-                  const k = st.height / stage.offsetHeight || 1
-                  const seen = Math.min(stage.offsetHeight, window.innerHeight)
-                  const err = (b.top + b.bottom) / 2 / k - st.top / k - seen / 2
-                  if (Math.abs(err) < 2) break
-                  lift = Math.max(0, Math.min(seen * 0.25, lift + err))
-                  gsap.set(helix, { y: -steps * rise() - self.progress * lift - raise() * (1 - self.progress) })
-                }
-              }
               climb = self.progress * (N - 1) * rise()
               if (reduced) draw()
             },
