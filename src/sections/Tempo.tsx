@@ -90,7 +90,7 @@ float stars(vec2 uv, float scale, float seed, float t){
   return step(0.80, h) * exp(-d * d * (260.0 + h * 700.0)) * tw * (0.45 + h);
 }
 void main(){
-  vec2 uv = beat((gl_FragCoord.xy - 0.5 * uRes) / uRes.y);
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
   float lum = dot(uBase, vec3(0.333));
   float t = uT * 0.03;
   // nebula
@@ -98,8 +98,8 @@ void main(){
   float n1 = fbm(p + 1.4 * vec2(fbm(p * 1.3 + 4.0), fbm(p * 1.3 - 2.0)));
   float n2 = fbm(p * 2.2 - vec2(t * 1.5, 0.0) + 7.0);
   vec3 col = uBase;
-  col = mix(col, ramp(n1 * 1.1 + uHue), smoothstep(0.38, 0.80, n1) * (0.55 + 0.25 * uKick));
-  col = mix(col, ramp(n2 + 0.5 + uHue), smoothstep(0.55, 0.85, n2) * 0.25);
+  col = mix(col, ramp(n1 * 1.1 + uHue), smoothstep(0.30, 1.05, n1) * smoothstep(0.30, 1.05, n1) * (0.50 + 0.18 * uKick));
+  col = mix(col, ramp(n2 + 0.5 + uHue), smoothstep(0.45, 1.0, n2) * 0.14);
   // stars, in the colour that reads on the page: bright on dark, ink on light
   vec3 sc = lum > 0.5 ? uC * 0.35 : uHot;
   float st = stars(uv + vec2(uT * 0.004, 0.0), 14.0, 1.0, uT) + stars(uv + vec2(uT * 0.009, 0.0), 30.0, 9.0, uT) * 0.8;
