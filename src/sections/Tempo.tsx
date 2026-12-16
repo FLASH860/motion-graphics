@@ -165,7 +165,7 @@ void main(){
   uv += 0.004 * vec2(sin(uT * 0.2), cos(uT * 0.17));
   float lum = dot(uBase, vec3(0.333));
   float t = uT * 0.10;
-  float Rs = 0.20;
+  float Rs = 0.27;
   float r = length(uv);
   float a = atan(uv.y, uv.x);
   // what is behind the hole, pulled in toward it (so it looks magnified and wrapped round)
@@ -176,16 +176,16 @@ void main(){
   vec3 d = ramp(0.55 + uHue) * neb * 0.22 + vec3(starL) * (0.6 + 0.2 * sin(uT * 2.0 + a * 40.0));
   d *= smoothstep(Rs * 0.99, Rs * 1.03, r);
   // the disc, seen nearly edge-on
-  vec2 q = vec2(uv.x, uv.y / 0.20);
+  vec2 q = vec2(uv.x, uv.y / 0.13);
   float rq = length(q);
   float aq = atan(q.y, q.x);
-  float rin = Rs * 1.55, rout = Rs * 5.4;
+  float rin = Rs * 1.30, rout = Rs * 4.3;
   float band = smoothstep(rin, rin * 1.10, rq) * (1.0 - smoothstep(rout * 0.5, rout, rq));
   float spd = 1.0 / pow(rq / Rs, 1.5);
   // (noise sampled on the circle, so there is no seam where the angle wraps round)
   float a1 = aq + t * 9.0 * spd;
   float a2 = aq - t * 6.0 * spd;
-  float tex = 0.6 * fbm(vec2(cos(a1), sin(a1)) * 2.6 + vec2(rq * 26.0, 0.0)) + 0.4 * fbm(vec2(cos(a2 * 2.0), sin(a2 * 2.0)) * 3.5 + vec2(rq * 70.0, 5.0));
+  float tex = 0.6 * fbm(vec2(cos(a1), sin(a1)) * 2.6 + vec2(rq * 44.0, 0.0)) + 0.4 * fbm(vec2(cos(a2 * 2.0), sin(a2 * 2.0)) * 3.5 + vec2(rq * 120.0, 5.0));
   float dop = 0.5 - 0.5 * cos(aq + 0.25);
   float tr = smoothstep(rin, rout, rq);
   vec3 hot = mix(uHot, mix(uA, uB, tr), smoothstep(0.0, 0.40, tr));
@@ -193,11 +193,18 @@ void main(){
   float disc = band * (0.22 + 1.15 * tex) * (0.25 + 1.5 * dop * dop) * exp(-tr * 1.4) * front;
   d += hot * disc * (1.5 + 0.9 * uKick);
   // the far side of the disc, bent up over the shadow, and a ring of light all the way round it
+  // the far side of the disc, bent all the way round the shadow: a crisp bright ring (thick over
+  // the top, thin underneath) inside a wider, fainter glow of the same light
   float ha = a + t * 3.0;
-  float halo = exp(-pow((r - Rs * 1.09) / (Rs * 0.17), 2.0)) * (0.40 + 0.9 * fbm(vec2(cos(ha), sin(ha)) * 2.2 + vec2(r * 28.0, 3.0)));
-  halo *= (0.30 + 1.3 * (0.5 - 0.5 * cos(a + 0.25))) * (0.55 + 0.9 * smoothstep(-0.35, 0.9, uv.y / max(r, 1e-3)));
-  d += mix(uHot, uA, 0.45) * halo * (1.1 + 0.8 * uKick);
-  d += uHot * exp(-pow((r - Rs * 1.012) * 260.0, 2.0)) * (0.7 + 2.0 * uKick) * (0.65 + 0.35 * (0.5 - 0.5 * cos(a + 0.25)));
+  float streak = 0.45 + 0.9 * fbm(vec2(cos(ha), sin(ha)) * 2.4 + vec2(r * 60.0, 3.0));
+  float side = 0.30 + 1.3 * (0.5 - 0.5 * cos(a + 0.25));
+  float topBias = 0.45 + 1.0 * smoothstep(-0.5, 0.9, uv.y / max(r, 1e-3));
+  float ringCore = exp(-pow((r - Rs * 1.055) / (Rs * 0.085), 2.0));
+  float ringWide = exp(-pow((r - Rs * 1.14) / (Rs * 0.32), 2.0));
+  float halo = (ringCore * 1.5 + ringWide * 0.38) * streak * side * topBias;
+  d += mix(uHot, uA, 0.35) * halo * (1.1 + 0.8 * uKick);
+  // the faint edge of the shadow itself
+  d += uHot * exp(-pow((r - Rs * 1.004) * 300.0, 2.0)) * (0.18 + 1.6 * uKick);
   // a soft bloom outside the edge
   d += ramp(0.1 + uHue) * exp(-(r - Rs) * 3.6) * step(Rs, r) * (0.07 + 0.12 * uKick);
   d = 1.0 - exp(-d * 1.15); // a film-like roll-off, so the brightest parts stay smooth
