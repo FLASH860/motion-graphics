@@ -29,6 +29,7 @@ const CARDS = [
   { name: 'Curiosity', text: 'Take it apart. Understand it. Put it back better.' },
 ]
 const ANGLE = 52 // degrees between neighbouring cards
+const LOW = 0.45 // the first card starts this many steps low, and climbs from the first scroll
 const START = 34 // the helix starts turned this far, so the first card is seen three-quarter on
 const N = CARDS.length
 
@@ -251,6 +252,7 @@ export default function Spiral() {
       measureFn = measureLift
       measureLift()
       ScrollTrigger.addEventListener('refresh', measureFn)
+      gsap.set(helix, { y: LOW * rise() }) // where the stair rests before the first scroll
       gsap.fromTo(
         helix,
         { rotateY: START },
@@ -264,6 +266,7 @@ export default function Spiral() {
             // (TRANSITION svh) before the dwell ends, so the climb has to finish before that: the
             // last card then sits centred, in the clear, while that small rectangle is still to come.
             ...dwellTrigger(el, -(TRANSITION + 15)),
+            onLeaveBack: () => void gsap.set(helix, { y: LOW * rise() }),
             onUpdate: (self) => {
               // the lit card is the one coming round on the right (about 34 degrees off the front),
               // not the one passing through the centre: that one has already had its turn
@@ -273,10 +276,10 @@ export default function Spiral() {
               // the front, then the whole stair drifts a little higher: a card facing the front is
               // large, and without the drift the last one sat low with its foot cut off
               if (stage.clientHeight !== measuredFor) measureLift() // the window changed height
-              // (the very first card starts a touch low and climbs while it swings round, so the start
+              // (the very first card starts lower and climbs from the first scroll, only slightly slower than the rest, so the start
               // is a spiral up and not just a slide to the left)
               const pFront = START / (START + (N - 1) * ANGLE)
-              const steps = turn > 0 ? -0.25 * (1 - self.progress / pFront) : -turn / ANGLE
+              const steps = turn > 0 ? -LOW * (1 - self.progress / pFront) : -turn / ANGLE
               gsap.set(helix, { y: -steps * rise() - self.progress * lift })
               if (self.progress > 0.97) {
                 // the last card is at the front: nudge the drift until it really is centred in what is
