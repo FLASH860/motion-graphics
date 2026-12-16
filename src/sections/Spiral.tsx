@@ -265,10 +265,10 @@ export default function Spiral() {
           rotateY: -(N - 1) * ANGLE,
           ease: 'none',
           scrollTrigger: {
-            // The next screen's rectangle starts opening in the middle of this one a full transition
-            // (TRANSITION svh) before the dwell ends, so the climb has to finish before that: the
-            // last card then sits centred, in the clear, while that small rectangle is still to come.
-            ...dwellTrigger(el, -(TRANSITION + 2)),
+            // The next screen's rectangle starts opening a full transition (TRANSITION svh) before the
+            // dwell ends. The last card lands centred just as that rectangle has begun to grow (30 svh
+            // in), so there is no still moment between the card arriving and the next screen coming.
+            ...dwellTrigger(el, -(TRANSITION - 30)),
             onLeaveBack: () => void gsap.set(helix, { y: LOW * rise() - raise() }),
             onUpdate: (self) => {
               // the lit card is the one coming round on the right (about 34 degrees off the front),
