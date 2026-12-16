@@ -407,7 +407,9 @@ export default function Loop() {
       // …and turn. Speeds follow the tooth counts, so they mesh.
       const turn = (t: number, deg: number, d: number, ease: string) =>
         gears.forEach((g, i) => tl.to(g, { rotation: `+=${(deg * GEARS[i].dir * GEARS[0].teeth) / GEARS[i].teeth}`, duration: d, ease }, t))
-      turn(31.0 + S, 150, 1.7, 'power1.inOut')
+      // The turn starts on the very frame the teeth are swapped in, from a standstill and easing in,
+      // so the teeth never sit still and then lurch: the machine just begins to move as it is drawn.
+      turn(30.5 + S, 150, 2.2, 'power2.inOut')
 
       /* 10 ── AGAIN ───────────────────────────────────────────── 32.6 → 36.4 */
       tl.call(setChapter, [9], 32.7 + S)
