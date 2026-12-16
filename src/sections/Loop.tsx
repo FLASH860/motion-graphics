@@ -407,10 +407,11 @@ export default function Loop() {
       // …and turn. Speeds follow the tooth counts, so they mesh.
       const turn = (t: number, deg: number, d: number, ease: string) =>
         gears.forEach((g, i) => tl.to(g, { rotation: `+=${(deg * GEARS[i].dir * GEARS[0].teeth) / GEARS[i].teeth}`, duration: d, ease }, t))
-      // The teeth hold perfectly still while the gear is drawn around them (rim, hub, spokes). Only
-      // then does it start to turn: from rest, with no first move at all, accelerating all the way
-      // into the spin-up below as one single motion (no stop between a slow turn and a fast one).
-      turn(31.8 + S, 1200, 2.4, 'power3.in')
+      // The teeth hold perfectly still while the gear is drawn around them (rim, hub, spokes). Then it
+      // starts to turn from rest, eases back down to a full stop for half a second, and only then
+      // winds up to full speed and carries on into the collapse below.
+      turn(31.8 + S, 100, 0.7, 'power2.inOut')
+      turn(33.0 + S, 900, 1.2, 'power3.in')
 
       /* 10 ── AGAIN ───────────────────────────────────────────── 32.6 → 36.4 */
       tl.call(setChapter, [9], 32.7 + S)
