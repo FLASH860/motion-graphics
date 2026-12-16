@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { dwellTrigger, sceneOf } from '@/lib/scene'
+import { dwellTrigger, sceneOf, TRANSITION } from '@/lib/scene'
 import { reducedMotion } from '@/lib/scroll'
 import { getTheme } from '@/lib/theme'
 
@@ -234,9 +234,10 @@ export default function Spiral() {
           y: () => -(N - 1) * rise(),
           ease: 'none',
           scrollTrigger: {
-            // the climb finishes with a fifth of the dwell to spare, so the last card sits centred
-            // and readable before the next screen starts to open over it
-            ...dwellTrigger(el, -0.2 * sceneOf(el).dwell),
+            // The next screen's rectangle starts opening in the middle of this one a full transition
+            // (TRANSITION svh) before the dwell ends, so the climb has to finish before that: the
+            // last card then sits centred, in the clear, while that small rectangle is still to come.
+            ...dwellTrigger(el, -(TRANSITION + 15)),
             onUpdate: (self) => {
               focus(Math.round(self.progress * (N - 1)))
               climb = self.progress * (N - 1) * rise()
