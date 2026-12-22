@@ -22,6 +22,7 @@ import { initScroll, lockScroll } from '@/lib/scroll'
 import { registerTourPrep } from '@/lib/tour'
 import { SKIP_INTRO } from '@/lib/scene'
 import { SAVE_DATA } from '@/lib/tier'
+import { releaseFrames } from '@/lib/frames'
 
 export default function App() {
   // `revealed` flips the moment the curtain starts to lift, so the hero entrance plays under it
@@ -29,6 +30,8 @@ export default function App() {
   const [loaderGone, setLoaderGone] = useState(SKIP_INTRO)
 
   useEffect(() => initScroll(), [])
+  // the plain-HTML loading mark (index.html) has done its job once React is on screen
+  useEffect(() => document.getElementById('boot')?.remove(), [])
   // the tour plays the films in real time, so their frames must already be coming
   useEffect(() => {
     registerTourPrep(() => {
@@ -37,6 +40,10 @@ export default function App() {
     })
   }, [])
   useEffect(() => lockScroll(!loaderGone), [loaderGone])
+  // the films' frames only start once the loader is out of the way (see lib/frames.ts)
+  useEffect(() => {
+    if (loaderGone) releaseFrames()
+  }, [loaderGone])
   // once the intro is over, fetch the watch frames in the background, well before they are needed
   useEffect(() => {
     // Save-Data visitors fetch each film only when they scroll toward it

@@ -3,6 +3,19 @@
  * Frames load coarse-to-fine (every 16th, then 8th, 4th, 2nd, then the rest), so if the visitor
  * reaches the scene early there is always a nearby frame to draw while the gaps fill in.
  */
+/**
+ * Frames wait for the loader: while the preloader is up, the hero photo, fonts and code have the whole
+ * connection to themselves, and a film asked for early (the pre-warm pass opens every scene) is only noted
+ * and begins the moment the page is revealed.
+ */
+let released = false
+const waiting = new Set<() => void>()
+export function releaseFrames() {
+  released = true
+  waiting.forEach((go) => go())
+  waiting.clear()
+}
+
 export function createSequence(count: number, src: (index: number) => string, concurrency = 6) {
   const images: (HTMLImageElement | null)[] = new Array(count).fill(null)
   let loaded = 0
@@ -55,17 +68,23 @@ export function createSequence(count: number, src: (index: number) => string, co
     load(order[next++])
   }
 
+  const start = () => {
+    if (started) return
+    if (!released) {
+      waiting.add(start)
+      return
+    }
+    started = true
+    for (let k = 0; k < concurrency; k++) pump()
+  }
+
   return {
     count,
     images,
     get loaded() {
       return loaded
     },
-    start() {
-      if (started) return
-      started = true
-      for (let k = 0; k < concurrency; k++) pump()
-    },
+    start,
     /** index of the loaded frame closest to `i`, or -1 if nothing has arrived yet */
     nearest(i: number) {
       if (images[i]) return i
