@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { createSequence, paintFilm } from '@/lib/frames'
+import { FRAME_W, FRAME_H, frameUrl } from '@/lib/tier'
 import { dwellTrigger, sceneOf } from '@/lib/scene'
 import { isTouring } from '@/lib/tour'
 
@@ -19,9 +20,9 @@ import { isTouring } from '@/lib/tour'
  * A three-step marker (Threads / Weave / Mark) tracks which act of the film you are in.
  */
 const FRAMES = 240
-const W = 1920
-const H = 1080
-const sequence = createSequence(FRAMES, (i) => `/strands/${String(i + 1).padStart(4, '0')}.webp`)
+const W = FRAME_W
+const H = FRAME_H
+const sequence = createSequence(FRAMES, (i) => frameUrl('strands', i))
 export const preloadStrands = () => sequence.start()
 
 // where the finished fingerprint sits in the frame (measured from the last frame)

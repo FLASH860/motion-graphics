@@ -143,6 +143,14 @@ img {
 }
 
 /* ───────── ink-bleed theme transition (View Transitions + sprite-sheet mask) ───────── */
+/* Phones only: the browser tweens the root's group from its old box to its new one. On a phone those two
+   boxes differ (the address bar, the sticky scenes), and the tween made the whole page slide up and settle
+   back down. The group stays where it is; only the reveal moves. */
+@media (pointer: coarse) {
+  ::view-transition-group(root) {
+    animation: none;
+  }
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -219,4 +227,3 @@ img {
   -webkit-mask-position: 0% 0%;
   mask-position: 0% 0%;
 }
-

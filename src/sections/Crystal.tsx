@@ -40,7 +40,8 @@ export default function Crystal() {
     el.querySelectorAll<HTMLElement>('.cry__lens').forEach((lens) => glass.push(liquidGlass(lens, { bezel: 'full', depth: 16, blur: 0, saturate: 1.4, brightness: 1.06, falloff: 2.2 })))
     const GEM: [number, number][] = [[0.5, 0], [1, 0.3], [0.82, 1], [0.18, 1], [0, 0.3]]
     el.querySelectorAll<HTMLElement>('.cry__gem').forEach((gem) => glass.push(liquidGlass(gem, { bezel: 0.2 * gem.offsetWidth, depth: 22, blur: 3, saturate: 1.7, brightness: 1.1, falloff: 1.6, polygon: GEM })))
-    el.querySelectorAll<HTMLElement>('.cry__chip').forEach((chip) => glass.push(liquidGlass(chip, { bezel: 12, depth: 9, blur: 2, saturate: 1.5, brightness: 1.08, falloff: 1.8 })))
+    // (phones: the slab, lenses and gems refract; the tiny chips keep plain glass to spare the GPU one more live filter)
+    if (!window.matchMedia('(pointer: coarse)').matches) el.querySelectorAll<HTMLElement>('.cry__chip').forEach((chip) => glass.push(liquidGlass(chip, { bezel: 12, depth: 9, blur: 2, saturate: 1.5, brightness: 1.08, falloff: 1.8 })))
 
     const ctx = gsap.context(() => {
       // ── ambient: pools of light and floating crystals, each on its own slow orbit ──
@@ -98,7 +99,18 @@ export default function Crystal() {
         ambient.pause()
         cycle.pause()
       }
-      onSceneShown(el, play, pause, 0.4)
+      onSceneShown(
+        el,
+        () => {
+          ambient.play()
+          cycle.restart()
+        },
+        () => {
+          ambient.pause()
+          cycle.pause(0)
+        },
+        0.4,
+      )
       const io = new IntersectionObserver(([e]) => (e.isIntersecting ? cycle.progress() > 0 && play() : pause()))
       io.observe(el)
 

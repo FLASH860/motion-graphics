@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { createSequence, paintFilm } from '@/lib/frames'
+import { FRAME_W, FRAME_H, frameUrl } from '@/lib/tier'
 import { dwellTrigger, sceneOf } from '@/lib/scene'
 import { isTouring } from '@/lib/tour'
 
@@ -14,9 +15,9 @@ import { isTouring } from '@/lib/tour'
  * `lighten` into a dark page, and in the light theme this one scene stays a dark room.
  */
 const FRAMES = 240
-const W = 1920
-const H = 1080
-const sequence = createSequence(FRAMES, (i) => `/watch/${String(i + 1).padStart(4, '0')}.webp`)
+const W = FRAME_W
+const H = FRAME_H
+const sequence = createSequence(FRAMES, (i) => frameUrl('watch', i))
 
 /** Called once the intro is over, so the frames arrive long before the scene is reached. */
 export const preloadWatch = () => sequence.start()

@@ -72,3 +72,10 @@
   mix-blend-mode: difference;
   color: #cfc8ba;
 }
+
+@media (pointer: coarse) {
+  .lp__chapter,
+  .lp .scene-tag {
+    mix-blend-mode: normal;
+  }
+}

@@ -103,6 +103,14 @@
   color: #e9e3d7;
   view-transition-name: vt-nav;
 }
+/* touch screens: a blend mode on a fixed layer makes the phone GPU re-composite everything under it on
+   every frame of every scene change; the plain page colour reads the same on these scenes */
+@media (pointer: coarse) {
+  .nav--blend {
+    mix-blend-mode: normal;
+    color: var(--fg);
+  }
+}
 .nav--blend .nav__mark {
   margin-top: 3px; /* optical: centres the mark on the switch beside it */
 }
@@ -232,6 +240,17 @@
 }
 @media (max-width: 760px) {
   .tour-hud__label {
+    display: none;
+  }
+  /* on a phone every scene has its own label and counter along the bottom edge: ride above them */
+  .tour-hud {
+    bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Phones: the theme switch is hidden for now (the page keeps whichever theme it opened in). */
+@media (pointer: coarse) {
+  .toggle {
     display: none;
   }
 }

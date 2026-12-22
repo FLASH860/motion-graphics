@@ -1,9 +1,13 @@
 /* ───────── scene stack (see lib/scene.ts for the model) ───────── */
+:root {
+  --vu: 1svh;
+}
+/* One vertical unit for the whole scene model (track heights, pin height, tour maths). */
 .scene {
   position: relative;
-  height: calc((100 + var(--tin) + var(--dwell) + var(--tout)) * 1svh);
+  height: calc((100 + var(--tin) + var(--dwell) + var(--tout)) * var(--vu));
   /* overlap the tail of the previous track so this scene opens while that one is still pinned */
-  margin-top: -200svh;
+  margin-top: calc(-200 * var(--vu));
   pointer-events: none;
 }
 .scene--first {
@@ -13,16 +17,19 @@
 .scene__pin {
   position: sticky;
   top: 0;
-  height: 100svh;
-  /* dynamic viewport: on a phone the address bar slides away while scrolling, and a fixed small-
-     viewport height left a strip of empty page under the scene */
-  height: 100dvh;
+  height: calc(100 * var(--vu));
   overflow: hidden;
   background: var(--bg);
   pointer-events: auto;
   /* closed until its ScrollTrigger opens it */
   clip-path: inset(var(--clip, 50%) round var(--clip-r, 18px));
   will-change: clip-path;
+}
+/* touch screens: a plain rectangle, no rounded-corner mask to rebuild on every frame of the opening */
+@media (pointer: coarse) {
+  .scene__pin {
+    clip-path: inset(var(--clip, 50%));
+  }
 }
 .scene--first > .scene__pin {
   clip-path: none;

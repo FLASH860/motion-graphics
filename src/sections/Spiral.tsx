@@ -98,7 +98,12 @@ export default function Spiral() {
 
     const size = () => {
       dpr = 1 // the trunk sits behind frosted glass and a veil; extra pixels would not show
-      H = Math.round(window.innerHeight * 1.5)
+      // on a phone the whole trunk is drawn at 0.55 scale (spiral.css), so it needs to be drawn taller to
+      // still run past the top and bottom of the screen
+      const phone = window.matchMedia('(max-width: 760px)').matches
+      H = Math.round(window.innerHeight * (phone ? 2.8 : 1.5))
+      if (phone) cv.style.top = `${-H / 2}px`
+      else cv.style.removeProperty('top')
       cv.width = Math.round(TRUNK_W * dpr)
       cv.height = Math.round(H * dpr)
       cv.style.height = `${H}px`

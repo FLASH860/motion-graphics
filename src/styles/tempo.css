@@ -289,11 +289,18 @@
 }
 
 @media (max-width: 760px) {
+  /* each word stays inside its own quarter of the cross: the vertical hairline is the border, so
+     MAKE and MEAN must end before it and IT and something. begin after it */
   .t2__w {
-    font-size: 26vw;
+    font-size: 14.5vw;
   }
   .t2__w--br {
-    font-size: 15vw;
+    font-size: 11vw;
+  }
+  .t2__w--bl,
+  .t2__w--br {
+    /* lifted clear of the tour bar and the label row (the g in "something." hangs below its line) */
+    bottom: calc(clamp(56px, 9svh, 100px) + 24px);
   }
   .t2__note {
     font-size: 0.5625rem;
