@@ -391,4 +391,4 @@ with reduced motion.
 - Liquid glass (Crystal) refracts on phones again, except the small chips.
 - Tempo's B-key alternatives live in lib/tempoAlt.ts and are only loaded on desktop dev / ?bgpreview.
 - onSceneShown (lib/scene.ts): a scene plays from the start when entered from either side and is stopped and rewound once fully covered. Reel, Loop, Crystal, Flow, Tempo, Obsession, Exit use it.
-- Live at https://kanishqsurendran.vercel.app (Vercel project kanishqsurendran, auto-deploys from main). SITE_URL default in vite.config.ts and the Portfolio link in Exit.tsx point there.
+- Live at https://kanishqsurendran.vercel.app (Vercel project kanishqsurendran, auto-deploys from main). SITE_URL default in vite.config.ts points there; the Portfolio link in Exit.tsx is the separate portfolio site (kanishq-surendran.vercel.app), leave it.
