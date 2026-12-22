@@ -59,6 +59,20 @@ export default function Nav({ play }: { play: boolean }) {
 
     </header>
     <div className="nav nav--switch" ref={sw} style={{ visibility: play ? 'visible' : 'hidden' }}>
+      {/* only on the Tempo screen, and only where there is a keyboard to press B on */}
+      <AnimatePresence>
+        {scene.name === 'Tempo' && (
+          <m.span
+            className="nav__hint caps"
+            initial={{ opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 10 }}
+            transition={{ duration: 0.9, ease: EASE }}
+          >
+            Click B to change scenery
+          </m.span>
+        )}
+      </AnimatePresence>
       <ThemeToggle />
     </div>
     </>

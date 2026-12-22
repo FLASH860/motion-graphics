@@ -61,12 +61,11 @@ const VARIANTS = ['ribbons', 'space', 'blackhole'] as const
 type Variant = (typeof VARIANTS)[number]
 // the alternatives are filled in from lib/tempoAlt.ts once it has loaded (desktop only)
 const SOURCES: Partial<Record<Variant, string>> = { ribbons: FRAG }
-const NAMES: Record<Variant, string> = { ribbons: 'Ribbons (current)', space: 'Space', blackhole: 'Black hole' }
-// The comparison switch: press B on the Tempo screen to cycle (or open with ?bg=space, blackhole).
-// Off for visitors; on while developing, or with ?bgpreview in the address.
-// Never on a phone: no key to press, and the alternative shaders are not even downloaded.
+// The scenery switch: press B on the Tempo screen to cycle the background (or open with ?bg=space, blackhole).
+// Desktop only: never on a phone (no key to press, and the alternative shaders are not even downloaded).
+// The nav shows a "Click B to change scenery" hint beside the theme switch while this screen is up.
 const PHONE = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
-const PREVIEW = !PHONE && (import.meta.env.DEV || new URLSearchParams(location.search).has('bgpreview') || new URLSearchParams(location.search).has('bg'))
+const PREVIEW = !PHONE
 
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number]
 const RIBBON = {
@@ -197,7 +196,7 @@ export default function Tempo() {
     }
     window.addEventListener('resize', onResize)
 
-    // ── comparison switch (preview only): B cycles the picture, ribbons first, so it is always one
+    // ── scenery switch (desktop): B cycles the picture, ribbons first, so it is always one
     // press away from the original ──
     let variant: Variant = 'ribbons'
     let offKey = () => {}
@@ -213,28 +212,14 @@ export default function Tempo() {
           setVariant(variant)
         }
       })
-      const tag = document.createElement('div')
-      tag.style.cssText =
-        'position:absolute;left:50%;top:76px;transform:translateX(-50%);z-index:5;padding:7px 14px;border-radius:99px;font:500 11px/1 var(--sans,sans-serif);letter-spacing:.18em;text-transform:uppercase;color:#f1ebe0;background:rgba(10,9,8,.62);backdrop-filter:blur(8px);opacity:0;transition:opacity .5s;pointer-events:none'
-      el.appendChild(tag)
-      let hideTag = 0
-      const say = () => {
-        tag.textContent = `Background: ${NAMES[variant]}  ·  press B`
-        tag.style.opacity = '1'
-        window.clearTimeout(hideTag)
-        hideTag = window.setTimeout(() => (tag.style.opacity = '0'), 2200)
-      }
       const onKey = (e: KeyboardEvent) => {
         if (e.key.toLowerCase() !== 'b' || e.metaKey || e.ctrlKey || e.altKey || !running) return
         variant = VARIANTS[(VARIANTS.indexOf(variant) + 1) % VARIANTS.length]
         setVariant(variant)
-        say()
       }
       window.addEventListener('keydown', onKey)
       offKey = () => {
         window.removeEventListener('keydown', onKey)
-        window.clearTimeout(hideTag)
-        tag.remove()
       }
     }
     const mo = new MutationObserver(() => frame())

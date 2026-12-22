@@ -124,6 +124,7 @@
 }
 .nav--switch {
   justify-content: flex-end;
+  align-items: flex-start;
   z-index: 51;
   view-transition-name: vt-switch;
 }
@@ -251,6 +252,22 @@
 /* Phones: the theme switch is hidden for now (the page keeps whichever theme it opened in). */
 @media (pointer: coarse) {
   .toggle {
+    display: none;
+  }
+}
+
+/* the "Click B to change scenery" hint, just left of the theme switch (Tempo screen, desktop only) */
+.nav__hint {
+  align-self: flex-start;
+  margin: -6px 22px 0 0;
+  line-height: 42px;
+  white-space: nowrap;
+  color: var(--fg);
+  opacity: 0.6;
+  pointer-events: none;
+}
+@media (hover: none), (pointer: coarse), (max-width: 760px) {
+  .nav__hint {
     display: none;
   }
 }
