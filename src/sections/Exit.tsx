@@ -12,7 +12,7 @@ import { goHome } from '@/lib/tour'
  * so he walks away from the background as you scroll and as the pointer moves.
  */
 const LINKS = [
-  { label: 'Portfolio', href: 'https://kanishq-surendran.vercel.app' },
+  { label: 'Portfolio', href: 'https://kanishqsurendran.vercel.app' },
   { label: 'GitHub', href: 'https://github.com/FLASH860' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/kanishq-surendran-058010333' },
 ]

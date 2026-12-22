@@ -373,7 +373,7 @@ with reduced motion.
 - **SEO/GEO**: title and description, canonical, Open Graph and Twitter cards (`public/og.jpg`, made by
   `npm run assets:social`), JSON-LD (Person, WebSite, WebPage), `robots.txt`, `sitemap.xml`, `llms.txt`,
   web manifest, apple-touch icon, and a `<noscript>` text version for crawlers that do not run JS.
-  The origin defaults to `https://kanishq-surendran.vercel.app` (the Portfolio link in Exit); set the
+  The origin defaults to `https://kanishqsurendran.vercel.app` (the Portfolio link in Exit); set the
   `SITE_URL` env var on Vercel if the domain differs.
 
 ### Open questions
@@ -391,4 +391,4 @@ with reduced motion.
 - Liquid glass (Crystal) refracts on phones again, except the small chips.
 - Tempo's B-key alternatives live in lib/tempoAlt.ts and are only loaded on desktop dev / ?bgpreview.
 - onSceneShown (lib/scene.ts): a scene plays from the start when entered from either side and is stopped and rewound once fully covered. Reel, Loop, Crystal, Flow, Tempo, Obsession, Exit use it.
-- Before deploy: set SITE_URL (env in Vercel) to the real domain and change the Portfolio link in src/sections/Exit.tsx; both still say kanishq-surendran.vercel.app.
+- Live at https://kanishqsurendran.vercel.app (Vercel project kanishqsurendran, auto-deploys from main). SITE_URL default in vite.config.ts and the Portfolio link in Exit.tsx point there.

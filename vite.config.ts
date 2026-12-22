@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
 // The canonical origin. Override with SITE_URL at build time (Vercel: Project Settings → Environment Variables).
-const SITE_URL = (process.env.SITE_URL || 'https://kanishq-surendran.vercel.app').replace(/\/$/, '')
+const SITE_URL = (process.env.SITE_URL || 'https://kanishqsurendran.vercel.app').replace(/\/$/, '')
 
 /**
  * Build-time SEO/GEO plumbing:
