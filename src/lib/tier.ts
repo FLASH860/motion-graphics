@@ -5,9 +5,11 @@
  * what keeps scrubbing smooth on an old PC. On a screen that narrow the larger set would only
  * be scaled back down, so nothing visible is lost.
  */
-const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
+const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } }
 
 export const SAVE_DATA = !!nav.connection?.saveData
+/** a connection the browser reports as slower than 4G: there the loader keeps the line to itself */
+export const SLOW_NET = SAVE_DATA || (!!nav.connection?.effectiveType && nav.connection.effectiveType !== '4g')
 
 const physicalWidth = Math.min(window.screen.width, window.innerWidth) * (window.devicePixelRatio || 1)
 export const SMALL = SAVE_DATA || (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) || physicalWidth <= 1500

@@ -1,14 +1,18 @@
+import { SLOW_NET } from './tier'
+
 /**
  * Image-sequence loader for scroll-scrubbed footage.
  * Frames load coarse-to-fine (every 16th, then 8th, 4th, 2nd, then the rest), so if the visitor
  * reaches the scene early there is always a nearby frame to draw while the gaps fill in.
  */
 /**
- * Frames wait for the loader: while the preloader is up, the hero photo, fonts and code have the whole
- * connection to themselves, and a film asked for early (the pre-warm pass opens every scene) is only noted
- * and begins the moment the page is revealed.
+ * On a slow connection the frames wait for the loader: the hero photo, fonts and code have the whole line
+ * to themselves, and a film asked for early (the pre-warm pass opens every scene) is only noted and begins
+ * the moment the page is revealed. On a normal connection they start straight away, behind the loader, so
+ * their downloading and decoding is finished before anyone scrolls (doing it later, over the first scenes,
+ * costs frames on a phone).
  */
-let released = false
+let released = !SLOW_NET
 const waiting = new Set<() => void>()
 export function releaseFrames() {
   released = true
