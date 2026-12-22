@@ -1,3 +1,4 @@
+import { FLOW_NOISE, TEXTURE_NOISE, makeNoiseTexture } from '@/lib/noise'
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { onSceneShown } from '@/lib/scene'
@@ -16,9 +17,7 @@ const FRAG = /* glsl */ `
 precision highp float;
 uniform vec2 uRes; uniform float uT;
 uniform vec3 uShadow; uniform vec3 uMid; uniform vec3 uSheen; uniform vec3 uPool;
-float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
-  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+${FLOW_NOISE}
 float fbm(vec2 p){ float v = 0.0, a = 0.5; for(int i=0;i<4;i++){ v += a*noise(p); p = p*2.02 + 11.3; a *= 0.5; } return v; }
 void main(){
   vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
@@ -86,6 +85,11 @@ export default function Flow() {
       gl.enableVertexAttribArray(0)
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
       const u = (n: string) => gl.getUniformLocation(prog, n)
+      if (TEXTURE_NOISE) {
+        gl.activeTexture(gl.TEXTURE0)
+        makeNoiseTexture(gl)
+        gl.uniform1i(u('uNoise'), 0)
+      }
       const loc = { res: u('uRes'), t: u('uT'), shadow: u('uShadow'), mid: u('uMid'), sheen: u('uSheen'), pool: u('uPool') }
       resize = () => {
         // half resolution, capped: silk has no fine detail to lose
@@ -169,7 +173,19 @@ export default function Flow() {
         run(false)
         cycle.pause()
       }
-      onSceneShown(el, play, pause, 0.35)
+      // entered from either side: start from the beginning; once out of sight: stop and rewind
+      onSceneShown(
+        el,
+        () => {
+          run(true)
+          cycle.restart()
+        },
+        () => {
+          run(false)
+          cycle.pause(0)
+        },
+        0.35,
+      )
       const io = new IntersectionObserver(([e]) => (e.isIntersecting ? cycle.progress() > 0 && play() : pause()))
       io.observe(el)
       return () => io.disconnect()

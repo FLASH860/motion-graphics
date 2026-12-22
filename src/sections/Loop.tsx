@@ -438,7 +438,7 @@ export default function Loop() {
         applyCam()
         return
       }
-      onSceneShown(el, () => tl.play(), () => tl.pause(), 0.4)
+      onSceneShown(el, () => tl.restart(), () => tl.pause(0), 0.4) // from the start on every entry; rewound once out of sight
       // nothing off screen should cost a frame
       const io = new IntersectionObserver(([e]) => (e.isIntersecting ? tl.progress() > 0 && tl.play() : tl.pause()))
       io.observe(el)

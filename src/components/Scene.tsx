@@ -31,8 +31,16 @@ const riseEase = gsap.parseEase('power2.inOut')
 const bladeEase = gsap.parseEase('power2.inOut')
 
 /** clip-path for a given transition at progress p (0 closed → 1 open), for a w×h pin */
-function clipFor(enter: Enter, p: number, w: number, h: number) {
+function clipFor(enter: Enter, p: number, w: number, h: number, touch = false) {
   if (p >= 1) return 'none'
+  // phones: the same rising edge as a plain rectangle. A huge curved circle mask over a scene that is
+  // playing a film, re-cut every frame, is what tore on a phone; a straight edge is nearly free
+  if (touch) {
+    // (the seven staggered columns and the slanted blade are polygons with dozens of vertices; on a phone each
+    // becomes a straight edge moving the same way: columns climb from the floor, the blade sweeps from the left)
+    if (enter === 'blade') return `inset(0 ${((1 - bladeEase(p)) * 100).toFixed(2)}% 0 0)`
+    return `inset(${((1 - (enter === 'columns' ? columnEase(p) : riseEase(p))) * 100).toFixed(2)}% 0 0 0)`
+  }
   if (enter === 'rise') {
     // a very large circle whose top edge climbs the screen: reads as a gently curved horizon
     const R = w * 1.35
@@ -100,6 +108,7 @@ export default function Scene({ index, name, dwell = 0, enter = 'rect', first, l
       const prevBody = prev.querySelector<HTMLElement>(':scope > .scene__pin > .scene__body')!
       const prevShade = prev.querySelector<HTMLElement>(':scope > .scene__pin > .scene__shade')!
 
+      const touch = window.matchMedia('(pointer: coarse)').matches
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
@@ -115,8 +124,9 @@ export default function Scene({ index, name, dwell = 0, enter = 'rect', first, l
             enter === 'rect'
               ? undefined
               : (self) => {
-                  pin.style.clipPath = clipFor(enter, self.progress, pin.offsetWidth, pin.offsetHeight)
-                  pin.style.opacity = self.progress >= 1 ? '' : '0.999'
+                  pin.style.clipPath = clipFor(enter, self.progress, pin.offsetWidth, pin.offsetHeight, touch)
+                  // (the near-opaque trick is for the curved and slanted shapes; a straight edge needs none)
+                  pin.style.opacity = self.progress >= 1 || touch ? '' : '0.999'
                 },
           // belt and braces: once past the transition the scene is fully open, whatever the last scrub frame was
           onLeave:
@@ -134,13 +144,14 @@ export default function Scene({ index, name, dwell = 0, enter = 'rect', first, l
         // (the clip-path itself lives in CSS and reads these two custom properties)
         tl.fromTo(pin, { '--clip': '50%', '--clip-r': '18px' }, { '--clip': '42%', '--clip-r': '14px', duration: 0.14, ease: 'power2.out' }, 0)
           .to(pin, { '--clip': '0%', '--clip-r': '0px', duration: 0.86, ease: 'power2.inOut' }, 0.14)
-          // the incoming scene settles back as it opens, like a lens pulling focus
-          .fromTo(body, { scale: 1.22 }, { scale: 1, duration: 1, ease: 'power2.out' }, 0)
+        // the incoming scene settles back as it opens, like a lens pulling focus
+        // (not on a phone: re-scaling a whole scene layer every frame is what makes it stutter there)
+        if (!touch) tl.fromTo(body, { scale: 1.22 }, { scale: 1, duration: 1, ease: 'power2.out' }, 0)
       } else if (enter === 'rise') {
         // the rising edge is the whole move: the scene itself is already in its final place
         // underneath, so it can never be left sitting low
         tl.to({}, { duration: 1 }, 0)
-      } else {
+      } else if (!touch) {
         tl.fromTo(body, { scale: 1.1 }, { scale: 1, duration: 1, ease: 'power2.out' }, 0)
       }
 

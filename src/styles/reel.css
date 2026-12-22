@@ -305,3 +305,12 @@
     animation: none;
   }
 }
+
+/* phones: no blend mode on the labels. A blend over a scene that is being scaled and clipped makes the GPU
+   re-composite everything beneath it each frame, which showed as flicker at the scene changes. */
+@media (pointer: coarse) {
+  .reel__hud,
+  .reel .scene-tag {
+    mix-blend-mode: normal;
+  }
+}

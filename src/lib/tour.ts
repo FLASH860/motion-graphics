@@ -57,7 +57,8 @@ export const registerVeil = (el: HTMLElement | null) => {
 
 /** where every scene begins (its track meets the top of the screen) and where the page ends */
 function layout() {
-  const unit = window.innerHeight / 100
+  // the scene model's own unit (see --vu in scene.css), not the window height: they differ on a phone
+  const unit = (document.querySelector<HTMLElement>('.scene__pin')?.offsetHeight ?? window.innerHeight) / 100
   const tops = Array.from(document.querySelectorAll<HTMLElement>('.scene')).map((t) => Math.round(t.getBoundingClientRect().top + window.scrollY))
   const end = ScrollTrigger.maxScroll(window)
   return { unit, tops, end }

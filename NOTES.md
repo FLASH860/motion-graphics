@@ -352,3 +352,43 @@ with reduced motion.
 - Hero copy ("A study in motion") is placeholder wording.
 - `me-away.webp` is only 576x1024. It is cropped and upscaled 1.6x for the outro; a larger
   source would be sharper.
+
+## Optimisation, SEO and Vercel pass
+
+### Decisions
+
+- **Deploy target is Vercel** (not Cloudflare Pages). `vercel.json` sets one-year `immutable` caching on
+  `/assets/*`, `/watch/*` and `/strands/*`, revalidation on the HTML and SEO files, and basic security
+  headers. The frame URLs carry `?v=N` (`src/lib/tier.ts`, `ASSET_V`): bump it when frames are re-rendered.
+- **Two frame sets per film.** 1920x1080 for large screens, 1280x720 (`public/watch/sm`, `public/strands/sm`,
+  `npm run assets:small`) for viewports up to 1500 physical pixels, Save-Data, and devices reporting 2 GB or
+  less. The small watch set is rendered from the 1280x720 source without upscaling; the small strands set
+  is the cleaned 1920 frames resampled. Per visitor: watch 11 → 6.6 MB, strands 19 → 11 MB, and decoded
+  frames take under half the memory, which is what matters on old PCs. Large screens are unchanged.
+- **Save-Data** visitors skip the background pre-fetch and load each film as they scroll toward it.
+- **Motion** now loads through `LazyMotion` + `m` (domAnimation): same animations, 142 → 91 kB.
+  Vendor code is split into `react`, `gsap` and `motion` chunks so it caches across deploys.
+- **Fonts and hero portrait are preloaded** (plugin in `vite.config.ts`, since their names are hashed).
+  The page colour is painted from inline CSS so there is no white flash.
+- **SEO/GEO**: title and description, canonical, Open Graph and Twitter cards (`public/og.jpg`, made by
+  `npm run assets:social`), JSON-LD (Person, WebSite, WebPage), `robots.txt`, `sitemap.xml`, `llms.txt`,
+  web manifest, apple-touch icon, and a `<noscript>` text version for crawlers that do not run JS.
+  The origin defaults to `https://kanishq-surendran.vercel.app` (the Portfolio link in Exit); set the
+  `SITE_URL` env var on Vercel if the domain differs.
+
+### Open questions
+
+- The social card's name is set in Georgia, not Cormorant (no static Cormorant file to rasterise).
+- A Content-Security-Policy was left out on purpose: the inline JSON-LD and blob/worker decoding would need
+  careful allow-listing, and a wrong one breaks the site.
+- Sections are not lazy-loaded: scene heights and pin spacing are measured up front, so splitting them
+  risks layout shifts.
+
+## Phone pass and final check
+
+- Phones (coarse pointer) get their own paths, desktop is untouched: touch scrolling via ScrollTrigger.normalizeScroll (no Lenis), straight-edged scene reveals, a texture-based noise for the Flow silk and a robust hash for Tempo and ink (the per-pixel hash showed seams on phone GPUs), corners layout for Tempo, taller Exit photo, longer spiral cables.
+- Theme switch is hidden on phones for now (`.toggle` in chrome.css). The browser lays the View Transition overlay out for the tall viewport on a phone and the page lifted during the ink bleed; not solved, so the control is off there. Open question: revisit (e.g. a non-View-Transition reveal on phones).
+- Liquid glass (Crystal) refracts on phones again, except the small chips.
+- Tempo's B-key alternatives live in lib/tempoAlt.ts and are only loaded on desktop dev / ?bgpreview.
+- onSceneShown (lib/scene.ts): a scene plays from the start when entered from either side and is stopped and rewound once fully covered. Reel, Loop, Crystal, Flow, Tempo, Obsession, Exit use it.
+- Before deploy: set SITE_URL (env in Vercel) to the real domain and change the Portfolio link in src/sections/Exit.tsx; both still say kanishq-surendran.vercel.app.

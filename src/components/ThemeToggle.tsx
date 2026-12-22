@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { motion } from 'motion/react'
+import { m } from 'motion/react'
 import { useTheme } from '@/lib/theme'
 import { prepareInk, toggleTheme } from '@/lib/ink'
 
@@ -30,7 +30,7 @@ export default function ThemeToggle() {
   }, [])
 
   return (
-    <motion.button
+    <m.button
       ref={btn}
       type="button"
       role="switch"
@@ -43,14 +43,14 @@ export default function ThemeToggle() {
       transition={{ duration: 0.3, ease: EASE }}
     >
       <span className="toggle__track">
-        <motion.span
+        <m.span
           className="toggle__knob"
           initial={false}
           animate={{ x: light ? TRAVEL : 0 }}
           transition={{ duration: 0.8, ease: EASE }}
         >
           <svg viewBox="0 0 24 24" aria-hidden>
-            <motion.circle
+            <m.circle
               cx="12"
               cy="12"
               r="5"
@@ -61,7 +61,7 @@ export default function ThemeToggle() {
               style={{ transformOrigin: '12px 12px' }}
             />
             {/* the bite that turns the sun into a crescent in the dark theme */}
-            <motion.circle
+            <m.circle
               cx="15.5"
               cy="9.5"
               r="4.6"
@@ -72,8 +72,8 @@ export default function ThemeToggle() {
               style={{ transformOrigin: '19px 6px' }}
             />
           </svg>
-        </motion.span>
+        </m.span>
       </span>
-    </motion.button>
+    </m.button>
   )
 }

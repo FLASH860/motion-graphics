@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { LazyMotion, domAnimation } from 'motion/react'
 import Preloader from '@/components/Preloader'
 import Nav from '@/components/Nav'
 import Cursor from '@/components/Cursor'
@@ -20,6 +21,7 @@ import Exit from '@/sections/Exit'
 import { initScroll, lockScroll } from '@/lib/scroll'
 import { registerTourPrep } from '@/lib/tour'
 import { SKIP_INTRO } from '@/lib/scene'
+import { SAVE_DATA } from '@/lib/tier'
 
 export default function App() {
   // `revealed` flips the moment the curtain starts to lift, so the hero entrance plays under it
@@ -37,7 +39,8 @@ export default function App() {
   useEffect(() => lockScroll(!loaderGone), [loaderGone])
   // once the intro is over, fetch the watch frames in the background, well before they are needed
   useEffect(() => {
-    if (!loaderGone) return
+    // Save-Data visitors fetch each film only when they scroll toward it
+    if (!loaderGone || SAVE_DATA) return
     const id = window.setTimeout(preloadWatch, 1500)
     // the strands film is further down the page: fetch it once the watch frames have had a head start
     const id2 = window.setTimeout(preloadStrands, 7000)
@@ -48,7 +51,7 @@ export default function App() {
   }, [loaderGone])
 
   return (
-    <>
+    <LazyMotion features={domAnimation} strict>
       {!loaderGone && <Preloader onReveal={() => setRevealed(true)} onDone={() => setLoaderGone(true)} />}
       <Nav play={revealed} />
       <main>
@@ -95,6 +98,6 @@ export default function App() {
       <TourHud />
       <Cursor />
       <div className="grain" aria-hidden />
-    </>
+    </LazyMotion>
   )
 }

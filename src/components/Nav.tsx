@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import ThemeToggle from './ThemeToggle'
 import { reducedMotion } from '@/lib/scroll'
 import { SKIP_INTRO, useActiveScene } from '@/lib/scene'
@@ -41,7 +41,7 @@ export default function Nav({ play }: { play: boolean }) {
       <p className="nav__index caps" aria-live="polite">
         <span className="nav__roll">
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
+            <m.span
               key={scene.index}
               className="nav__roll-in"
               initial={{ y: '110%' }}
@@ -51,7 +51,7 @@ export default function Nav({ play }: { play: boolean }) {
             >
               {num}
               <span className="nav__name"> · {scene.name}</span>
-            </motion.span>
+            </m.span>
           </AnimatePresence>
         </span>
         <span className="nav__total"> / {String(SCENE_COUNT).padStart(2, '0')}</span>

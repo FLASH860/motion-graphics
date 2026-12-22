@@ -321,10 +321,10 @@
   .spi__title {
     font-size: 9vw;
   }
-  /* the stair fades out toward the title and the foot instead of running through them */
+  /* the stair only softens at the very top and foot, so the cables run the whole height of the screen */
   .spi__stage {
-    -webkit-mask-image: linear-gradient(to bottom, transparent 22%, #000 40%, #000 86%, transparent 98%);
-    mask-image: linear-gradient(to bottom, transparent 22%, #000 40%, #000 86%, transparent 98%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 90%, transparent 100%);
   }
   .spi__index {
     display: none;

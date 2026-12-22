@@ -12,7 +12,8 @@ const NS = 'http://www.w3.org/2000/svg'
 let defs: SVGDefsElement | null = null
 let uid = 0
 
-export const canRefract = () => typeof CSS !== 'undefined' && /Chrome\//.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'url(#a)')
+export const canRefract = () =>
+  typeof CSS !== 'undefined' && /Chrome\//.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'url(#a)')
 
 function getDefs() {
   if (!defs) {

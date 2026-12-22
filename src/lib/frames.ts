@@ -27,9 +27,10 @@ export function createSequence(count: number, src: (index: number) => string, co
   }
 
   let next = 0
-  const pump = () => {
-    if (next >= order.length) return
-    const i = order[next++]
+  // a frame that fails on a weak connection is tried again twice, a little later, before it is given up on
+  // (the nearest frame that did arrive stands in for it meanwhile)
+  const retries: number[] = []
+  const load = (i: number) => {
     const img = new Image()
     img.decoding = 'async'
     img.src = src(i)
@@ -38,6 +39,8 @@ export function createSequence(count: number, src: (index: number) => string, co
         images[i] = img
         loaded++
         listeners.forEach((l) => l(i))
+      } else if ((retries[i] = (retries[i] ?? 0) + 1) <= 2) {
+        window.setTimeout(() => load(i), 1500 * retries[i])
       }
       pump()
     }
@@ -46,6 +49,10 @@ export function createSequence(count: number, src: (index: number) => string, co
       () => done(true),
       () => done(false),
     )
+  }
+  const pump = () => {
+    if (next >= order.length) return
+    load(order[next++])
   }
 
   return {

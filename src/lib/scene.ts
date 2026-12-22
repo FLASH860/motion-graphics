@@ -46,9 +46,10 @@ export function dwellTrigger(el: Element, extraAfter = 0): ScrollTrigger.Vars {
 }
 
 /**
- * For self-playing scenes: `play` fires once the rectangle is most of the way open (at `at`),
- * and `reset` only when the visitor has scrolled back until the scene is all but closed again
- * (`resetAt`). The reset used to come as soon as the scene was partly closed, which wiped its
+ * For self-playing scenes: `play` fires once the rectangle is most of the way open (at `at`), coming from
+ * either side, and `reset` runs once the scene is out of sight: all but closed again on the way back up
+ * (`resetAt`), or fully covered by the next scene on the way down. So a scene always starts from its
+ * beginning when it is entered, and nothing plays while it is not the scene on screen. The reset used to come as soon as the scene was partly closed, which wiped its
  * contents while the reveal was still covering half the screen: a blank flash on the way back up.
  * Now the scene stays fully drawn until the incoming reveal has all but swallowed it, and passing
  * `at` again on the way down does not restart something that never reset.
@@ -56,26 +57,32 @@ export function dwellTrigger(el: Element, extraAfter = 0): ScrollTrigger.Vars {
 export function onSceneShown(el: Element, play: () => void, reset?: () => void, at = 0.55, resetAt = 0.04) {
   const s = sceneOf(el)
   let shown = false
+  const start = () => {
+    if (shown) return
+    shown = true
+    play()
+  }
+  const stop = () => {
+    shown = false
+    reset?.()
+  }
   const shownTrigger = ScrollTrigger.create({
     trigger: s.track,
     start: () => `top+=${s.tin * at * s.unit()} top`,
     end: () => `+=${(s.tin * (1 - at) + s.dwell + s.tout) * s.unit()}`,
     invalidateOnRefresh: true,
-    onEnter: () => {
-      if (shown) return
-      shown = true
-      play()
-    },
+    // from either side: scrolling down into it, or back up out of the scene that covered it
+    onEnter: () => start(),
+    onEnterBack: () => start(),
+    // fully covered by the next scene (nobody can see it): stop and rewind, so it starts clean next time
+    onLeave: () => stop(),
   })
   const resetTrigger = ScrollTrigger.create({
     trigger: s.track,
     start: () => `top+=${s.tin * resetAt * s.unit()} top`,
     end: () => `+=${(s.tin * (1 - resetAt) + s.dwell + s.tout) * s.unit()}`,
     invalidateOnRefresh: true,
-    onLeaveBack: () => {
-      shown = false
-      reset?.()
-    },
+    onLeaveBack: () => stop(),
   })
   return { kill: () => (shownTrigger.kill(), resetTrigger.kill()) }
 }
